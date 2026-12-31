@@ -16,8 +16,13 @@ class Game {
 
   getPlayers() {
     this.players = domUpdates.getPlayerNames();
+    if (!this.players.length) {
+      domUpdates.showNameNeeded();
+      return false;
+    }
     domUpdates.clearInputs();
     domUpdates.goToGameScreen();
+    return true;
   }
 
   startRound() {
@@ -39,7 +44,7 @@ class Game {
   }
 
   endTurn() {
-    this.playerIndex === 2 ? this.playerIndex = 0 : this.playerIndex++;
+    this.playerIndex = (this.playerIndex + 1) % this.players.length;
     domUpdates.newPlayerTurn(this.players, this.playerIndex);
     domUpdates.disableKeyboard();
   }
@@ -47,7 +52,7 @@ class Game {
   endRound() {
     let winner = this.players[this.playerIndex];
     winner.bankAcct += winner.wallet;
-    domUpdates.updateBankAccts(winner, this.playerIndex);
+    domUpdates.updateBankAccts(winner);
     domUpdates.displayWinner(winner.name, winner.wallet);
     this.players.forEach(player => {
       player.wallet = 0;
@@ -67,6 +72,7 @@ class Game {
 
   quitGame() {
     this.round = 0;
+    this.playerIndex = 0;
     this.bonusRound = false;
     domUpdates.goToHomeScreen();
     domUpdates.resetPuzzleSquares();
@@ -88,11 +94,8 @@ class Game {
   }
 
   clickCounter(round) {
-    if (round.keyBoardClickCount === 0) {
-      domUpdates.disableKeyboard();
-      round.keyBoardClickCount++;
-    } else if (round.keyBoardClickCount < 2) {
-      domUpdates.disableKeyboard();
+    if (round.keyBoardClickCount < 2) {
+      domUpdates.enableLetters();
       round.keyBoardClickCount++;
     } else {
       domUpdates.displaySolvePopup();

@@ -136,6 +136,19 @@ function stepMarker() {
   }
 }
 
+// When each peg slips free of the marker, in milliseconds from the start
+function getPegTimes(start, turn) {
+  let countPegs = time => Math.floor((start + turn * spinProgress(time) +
+    PEG_SPACING / 2 - MARKER_ANGLE + PEG_CONTACT - PEG_RELEASE) / PEG_SPACING);
+  let times = [];
+  for (let time = 1; time <= SPIN_DURATION; time++) {
+    if (countPegs(time) > countPegs(time - 1)) {
+      times.push(time);
+    }
+  }
+  return times;
+}
+
 function drawFrame() {
   drawPegs();
   drawMarker();
@@ -179,6 +192,7 @@ function spinTo(wedgeAngle) {
   }
 
   requestAnimationFrame(advance);
+  return { spin, pegTimes: getPegTimes(start, turn) };
 }
 
-export { drawFrame, spinTo, SPIN_DURATION };
+export { drawFrame, getPegTimes, spinTo, SPIN_DURATION };

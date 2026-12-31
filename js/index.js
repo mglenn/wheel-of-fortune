@@ -1,14 +1,24 @@
 import Game from './Game.js';
 import domUpdates from './DOM.js';
+import wheelClicks from './wheelClicks.js';
 import { SPIN_DURATION } from './wheelMotion.js';
 
-let buzzer = new Audio('./audio/Buzzer.mp3');
+let loseTurnSound = new Audio('./audio/Buzzer.mp3');
+let incorrectSound = new Audio('./audio/Incorrect.mp3');
 let chooseSound = new Audio('./audio/choose.mp3');
-let ding = new Audio('./audio/Ding.mp3');
+let letterSound = new Audio('./audio/Letter.mp3');
 let theme = new Audio('./audio/theme.mp3');
 let solveSound = new Audio('./audio/solve.mp3');
-let spinSound = new Audio('./audio/spin.mp3');
-let bankrupt = new Audio('./audio/bankr.mp3');
+let bankruptSound = new Audio('./audio/Bankrupt.mp3');
+let newPuzzleSound = new Audio('./audio/New Puzzle.mp3');
+let bonusWinSound = new Audio('./audio/Bonus Round Win.mp3');
+let bonusLostSound = new Audio('./audio/Bonus Round Lost.mp3');
+let music = [theme, chooseSound];
+let effects = [loseTurnSound, incorrectSound, letterSound, solveSound,
+  wheelClicks, bankruptSound, newPuzzleSound, bonusWinSound, bonusLostSound];
+
+// This recording is much louder than the others
+bonusWinSound.volume = 0.35;
 
 let game = new Game();
 let round;
@@ -26,9 +36,17 @@ $('.vowel-button').on('click', vowelPurchaseHandler);
 $('.start-bonus-round').on('click', startBonusHandler);
 $('.bonus-round-intro').on('click', newGameHandler);
 $('.keyboard-section').on('click', keyboardHandler);
+$('.music-button').on('click', () => muteHandler('music', music));
+$('.effects-button').on('click', () => muteHandler('effects', effects));
 $('.turn-buttons').on('click', () => {
   theme.volume = 0.7;
 });
+
+// Starts from the beginning even if the sound is still playing
+function playEffect(sound) {
+  sound.currentTime = 0;
+  sound.play();
+}
 
 function playLoopingAudio(audioObject)  {
   audioObject.play();
@@ -37,8 +55,18 @@ function playLoopingAudio(audioObject)  {
   });
 }
 
+function muteHandler(name, sounds) {
+  let isMuted = !sounds[0].muted;
+  sounds.forEach(sound => {
+    sound.muted = isMuted;
+  });
+  domUpdates.displayMuteState(name, isMuted);
+}
+
 function init() {
-  game.getPlayers();
+  if (!game.getPlayers()) {
+    return;
+  }
   newRoundHandler();
   setTimeout(() => {
     playLoopingAudio(theme);
@@ -63,6 +91,7 @@ function newRoundHandler() {
 
 function setUpRound() {
   domUpdates.resetPuzzleSquares();
+  playEffect(newPuzzleSound);
   game.bonusRound ? puzzle.populateBonus() : 
     puzzle.populateBoard();
   domUpdates.updateCategory(puzzle);
@@ -77,12 +106,24 @@ function quitHandler() {
 
 function checkIfPuzzleSolved() {
   if (puzzle.completed) {
-    game.endRound();
     domUpdates.yellCurrentSpin('CORRECT');
     chooseSound.pause();
     playLoopingAudio(theme);
-    solveSound.play();
+    playEffect(game.bonusRound ? bonusWinSound : solveSound);
     setTimeout(domUpdates.yellCurrentSpin, 2000);
+    finishRound();
+  }
+}
+
+// The bonus round is the last one, so it ends the game instead. It pays only
+// the bonus prize, not money for each letter.
+function finishRound() {
+  if (game.bonusRound) {
+    round.bonusPlayer.wallet = 0;
+    game.endRound();
+    solveBonusHandler(true);
+  } else {
+    game.endRound();
     setTimeout(newRoundHandler, 2500);
   }
 }
@@ -114,13 +155,15 @@ function solveHandler() {
   if (result) {
     chooseSound.pause();
     playLoopingAudio(theme);
-    solveSound.play();
-    game.bonusRound ? solveBonusHandler(result) : null;
-    game.endRound();
-    setTimeout(newRoundHandler, 2500);
+    playEffect(game.bonusRound ? bonusWinSound : solveSound);
+    finishRound();
+  } else if (game.bonusRound) {
+    chooseSound.pause();
+    playLoopingAudio(theme);
+    playEffect(bonusLostSound);
+    solveBonusHandler(result);
   } else {
-    buzzer.play();
-    game.bonusRound ? solveBonusHandler(result) : null;
+    playEffect(incorrectSound);
     game.endTurn();
   }
 };
@@ -140,8 +183,8 @@ function spinHandler() {
     return;
   }
   isSpinning = true;
-  spinSound.play();
-  domUpdates.spinWheel(wheel.chooseWedge(), wheel.spinValues.length);
+  wheelClicks.play(
+    domUpdates.spinWheel(wheel.chooseWedge(), wheel.spinValues.length));
   setTimeout(() => {
     isSpinning = false;
     game.tearDownWheel(wheel, round);
@@ -154,9 +197,9 @@ function spinHandler() {
 function badSpinHandler() {
   if (wheel.currentValue === 'LOSE A TURN') {
     game.endTurn();
-    buzzer.play();
+    playEffect(loseTurnSound);
   } else if (wheel.currentValue === 'BANKRUPT') {
-    bankrupt.play();
+    playEffect(bankruptSound);
     game.players[game.playerIndex].wallet = 0;
     game.endTurn();
   } else {
@@ -189,28 +232,34 @@ function vowelGuessHandler(currentGuess, currentTurn, e) {
 function guessActiveVowel(currentGuess, currentTurn, e) {
   let isGuessCorrect = puzzle.checkGuess(currentGuess);
   puzzle.checkIfVowelAvailable(currentGuess, currentTurn, e);
-  game.bonusRound ? domUpdates.enableLetters() : null;
   if (isGuessCorrect) {
     checkIfPuzzleSolved();
-    ding.play();
+    playEffect(letterSound);
   } else {
-    game.endTurn();
-    domUpdates.disableKeyboard();
-    buzzer.play();
+    wrongLetterHandler();
   }
+  game.bonusRound ? domUpdates.enableLetters() : null;
 }
 
 function consonantGuessHandler(currentGuess, currentTurn, e) {
-  let isGuessCorrect = puzzle.checkGuess(currentGuess);
-  let isEnabled = puzzle.checkIfConsonantEnabled(e);
-  game.bonusRound ? game.clickCounter(round) : null;
-  if (isEnabled && isGuessCorrect) {
+  if (!puzzle.checkIfConsonantEnabled(e)) {
+    return;
+  }
+  if (puzzle.checkGuess(currentGuess)) {
     puzzle.countCorrectLetters(currentGuess);
     currentTurn.guessCorrectLetter(puzzle.numberCorrect, wheel.currentValue);
     checkIfPuzzleSolved();
-    ding.play();
-  } else if (isEnabled && !isGuessCorrect) {
-    game.endTurn();
-    buzzer.play();
+    playEffect(letterSound);
+  } else {
+    wrongLetterHandler();
   }
+  if (game.bonusRound && !puzzle.completed) {
+    game.clickCounter(round);
+  }
+}
+
+// The bonus round has one player, so a wrong letter doesn't pass the turn
+function wrongLetterHandler() {
+  playEffect(incorrectSound);
+  game.bonusRound ? domUpdates.disableKeyboard() : game.endTurn();
 }

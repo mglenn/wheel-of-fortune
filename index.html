@@ -179,12 +179,32 @@
     <h2 class="winner-name"><span class="name-of-bonus-player">Player 1</span> <span class="win-message"> MOVES TO THE BONUS ROUND!</span></h2>
     <h2>TOTAL SCORE: <span class="winner-money-pre-bonus">3000</span></h2>
     <button class="start-bonus-round">LET'S GO!</button>
+    <button class="new-game">NEW GAME</button>
   </div>
   <div class="popup-cover"></div>
+  <div class="mute-buttons">
+    <button class="mute-button music-button" type="button" aria-label="Mute music" aria-pressed="false" title="Mute music">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 17.5V5.5l10-2v12M9 9l10-2" />
+        <ellipse class="filled" cx="6.5" cy="17.5" rx="2.5" ry="2" />
+        <ellipse class="filled" cx="16.5" cy="15.5" rx="2.5" ry="2" />
+        <path class="when-muted slash-edge" d="M3 3l18 18" />
+        <path class="when-muted" d="M3 3l18 18" />
+      </svg>
+    </button>
+    <button class="mute-button effects-button" type="button" aria-label="Mute sound effects" aria-pressed="false" title="Mute sound effects">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="filled" d="M3 9v6h4l5 4.5v-15L7 9z" />
+        <path class="when-on" d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.3a8 8 0 0 1 0 11.4" />
+        <path class="when-muted" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+      </svg>
+    </button>
+  </div>
   <div class="home-screen">
     <input class="name-input player1-name" type="text" name="player1" placeholder="Enter Player 1 Name" autofocus>
     <input class="name-input player2-name" type="text" name="player2" placeholder="Enter Player 2 Name">
     <input class="name-input player3-name" type="text" name="player3" placeholder="Enter Player 3 Name">
+    <p class="name-note" role="status">Leave a name blank to play with fewer people</p>
     <button class="start-button">START</button>
   </div>
 </body>

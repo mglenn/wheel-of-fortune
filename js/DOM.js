@@ -8,45 +8,34 @@ function formatMoney(amount) {
 
 const domUpdates = {
 
+  // A seat with a blank name is left out of the game
   getPlayerNames() {
-    let players = [];
-    players.push(this.getPlayerOne());
-    players.push(this.getPlayerTwo());
-    players.push(this.getPlayerThree());
-    return players;
+    return [1, 2, 3].
+      map(seat => new Player($(`.player${seat}-name`).val().trim(), seat)).
+      filter(player => player.name);
   },
 
-  getPlayerOne() {
-    if ($('.player1-name').val()) {
-      var playerOne = new Player($('.player1-name').val());
-    } else {
-      var playerOne = new Player('Player 1');
-    }
-    return playerOne;
-  },
-  
-  getPlayerTwo() {
-    if ($('.player2-name').val()) {
-      var playerTwo = new Player($('.player2-name').val());
-    } else {
-      var playerTwo = new Player('Player 2');
-    }
-    return playerTwo;
-  },
-  
-  getPlayerThree() {
-    if ($('.player3-name').val()) {
-      var playerThree = new Player($('.player3-name').val());
-    } else {
-      var playerThree = new Player('Player 3');
-    }
-    return playerThree;
+  showNameNeeded() {
+    $('.name-note').text('Enter at least one name to start').
+      addClass('name-needed');
+    $('.player1-name').focus();
   },
 
   clearInputs() {
     $('.player1-name').val('');
     $('.player2-name').val('');
     $('.player3-name').val('');
+    $('.name-note').text('Leave a name blank to play with fewer people').
+      removeClass('name-needed');
+  },
+
+  displayMuteState(name, isMuted) {
+    let button = $(`.${name}-button`);
+    let label = button.attr('aria-label');
+    button.attr({
+      'aria-pressed': isMuted,
+      title: isMuted ? label.replace('Mute', 'Unmute') : label
+    });
   },
 
   goToGameScreen() {
@@ -55,8 +44,10 @@ const domUpdates = {
   },
 
   displayNames(players, index) {
+    $('.player').hide();
     players.forEach((player, i) => {
-      let box = $(`.player${i + 1}-box`);
+      let box = $(`.player${player.seat}-box`);
+      box.show();
       box.find('.player-name').text(player.name);
       box.find('.player-score').text(formatMoney(player.wallet));
       box.find('.player-bank-num').text(formatMoney(player.bankAcct));
@@ -82,7 +73,7 @@ const domUpdates = {
 
   spinWheel(wedgeIndex, wedgeCount) {
     $('.vowel-error').css('display', 'none');
-    spinTo(wedgeIndex * 360 / wedgeCount);
+    return spinTo(wedgeIndex * 360 / wedgeCount);
   },
 
   hideWheel() {
@@ -92,8 +83,6 @@ const domUpdates = {
 
   populatePuzzleSquares(puzzle) {
     let letterBoxArray = Array.from($('.letter-content'));
-    let revealSound = new Audio('./audio/reveal.mp3');
-    revealSound.play();
     puzzle.forEach((letter, i) => {
       let isLetter = !['-', '&', '\'', ' '].includes(letter);
       $(letterBoxArray[i]).text(letter);
@@ -120,6 +109,7 @@ const domUpdates = {
       }
     });
     this.resetVowels();
+    this.disableKeyboard();
   },
 
   resetPuzzleSquares() {
@@ -213,13 +203,10 @@ const domUpdates = {
     });
   },
 
+  // Locks every letter until the next spin or vowel purchase
   disableKeyboard() {
-    let keyboardLetters = Array.from($('.keyboard-letters'));
-    keyboardLetters.forEach(letter => {
-      if (!$(letter).hasClass('vowel')) {
-        $(letter).toggleClass('temp-disabled');
-      }
-    })
+    $('.keyboard-letters').addClass('temp-disabled').
+      removeClass('active-vowel');
   },
 
   displaySolvePopup() {
@@ -231,8 +218,8 @@ const domUpdates = {
     $('.solve-popup').css('display', 'none');
   },
 
-  updateBankAccts(winner, i) {
-    $(`.player${i + 1}-box .player-bank-num`).
+  updateBankAccts(winner) {
+    $(`.player${winner.seat}-box .player-bank-num`).
       text(formatMoney(winner.bankAcct));
   },
 
@@ -244,6 +231,9 @@ const domUpdates = {
     $('.popup-cover').css('display', 'unset');
     $('.bonus-round-intro').css('display', 'flex');
     $('.name-of-bonus-player').text(winner);
+    $('.win-message').text(' MOVES TO THE BONUS ROUND!');
+    $('.start-bonus-round').show();
+    $('.new-game').hide();
     $('.winner-money-pre-bonus').text(score);
   },
 

@@ -1,8 +1,9 @@
 import domUpdates from './DOM.js';
 
 class Player {
-  constructor(name) {
+  constructor(name, seat = 1) {
     this.name = name;
+    this.seat = seat;
     this.wallet = 0;
     this.bankAcct = 0;
   }

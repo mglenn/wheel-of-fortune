@@ -41,8 +41,8 @@ class BonusRound extends Round {
       var winnings = this.bonusPlayer.bankAcct;
     }
     $('.winner-money-pre-bonus').text(winnings)
-    $('.start-bonus-round').remove();
-    $('.bonus-round-intro').append('<button class="new-game">NEW GAME</button>')
+    $('.start-bonus-round').hide();
+    $('.new-game').show();
   }
 }
 
