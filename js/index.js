@@ -135,19 +135,19 @@ function solveBonusHandler(result) {
 
 function spinHandler() {
   spinSound.play();
-  domUpdates.spinWheel();
+  domUpdates.spinWheel(wheel.chooseWedge(), wheel.spinValues.length);
   setTimeout(() => {
     game.tearDownWheel(wheel, round);
     domUpdates.yellCurrentSpin(wheel.currentValue);
     setTimeout(domUpdates.yellCurrentSpin, 2000);
     badSpinHandler();
-  }, 2000);
+  }, 3000);
 }
 
 function badSpinHandler() {
   if (wheel.currentValue === 'LOSE A TURN') {
     game.endTurn();
-    buzz.play();
+    buzzer.play();
   } else if (wheel.currentValue === 'BANKRUPT') {
     bankrupt.play();
     game.players[game.playerIndex].wallet = 0;

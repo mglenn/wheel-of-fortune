@@ -25,4 +25,10 @@ describe('Wheel Class', () => {
     expect(wheel.spinValues).to.include(wheel.currentValue);
     expect(domUpdates.updateCurrentSpin).to.have.been.called(1);
   });
+
+  it('should land on the wedge that was chosen', () => {
+    let index = wheel.chooseWedge();
+    wheel.grabSpinValue();
+    expect(wheel.currentValue).to.equal(wheel.spinValues[index]);
+  });
 });

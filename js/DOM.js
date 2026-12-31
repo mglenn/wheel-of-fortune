@@ -1,4 +1,9 @@
 import Player from './Player.js';
+import drawWheel from './wheelGraphic.js';
+
+// Where the SPIN arrow points, in degrees clockwise from the top of the wheel
+const POINTER_ANGLE = 234.5;
+const FULL_SPINS = 3;
 
 const domUpdates = {
 
@@ -89,8 +94,12 @@ const domUpdates = {
     $('.wheel').toggleClass('slide-in');
   },
 
-  spinWheel() {
+  spinWheel(wedgeIndex, wedgeCount) {
+    let wedgeAngle = wedgeIndex * 360 / wedgeCount;
+    let landing = (POINTER_ANGLE - wedgeAngle + 360) % 360;
     $('.vowel-error').css('display', 'none');
+    $('.wheel-circle')[0].style.setProperty('--spin-end',
+      `${FULL_SPINS * 360 + landing}deg`);
     $('.wheel-circle').toggleClass('wheel-spin');
   },
 
@@ -238,9 +247,7 @@ const domUpdates = {
   },
 
   displayWheelValues(wheel) {
-    for (var i = 0; i < 6; i++) {
-      $(`.mark${i + 1}`).text(wheel.spinValues[i])
-    }
+    $('.wheel-circle').html(drawWheel(wheel.spinValues, wheel.colors));
   },
 
   enableLetters() {

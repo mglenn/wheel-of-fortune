@@ -83,33 +83,35 @@ describe('Round Class', () => {
     expect(round1.puzzleBank).to.have.deep.members(puzzle);
   });
 
-  it('should generate a new wheel', () => {
-    let wheelData = [
-      900,
-      'BANKRUPT',
-      2500,
-      600,
-      700,
-      600,
-      650,
-      500,
-      700,
-      'BANKRUPT',
-      600,
-      550,
-      500,
-      600,
-      'BANKRUPT',
+  it('should generate a wheel with every wedge in order', () => {
+    let wheel = round1.generateWheelValue();
+    expect(wheel.spinValues).to.deep.equal([
+      850,
       'LOSE A TURN',
-      700,
       800,
       500,
       650,
+      750,
+      900,
+      'BANKRUPT',
+      2500,
       500,
-      900
-    ];
-    let wheel = round1.generateWheelValue();
-    expect(wheelData).to.include.members(wheel.spinValues)
+      900,
+      700,
+      800,
+      650,
+      500,
+      700,
+      500,
+      600,
+      550,
+      700,
+      600,
+      'BANKRUPT',
+      650,
+      950
+    ]);
+    expect(wheel.colors).to.have.lengthOf(wheel.spinValues.length);
   });
 });
 

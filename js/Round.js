@@ -14,12 +14,9 @@ class Round {
   }
 
   generateWheelValue() {
-    let wheelVals = [];
-    for (var i = 0; i < 6; i++) {
-      let randomIndex = Math.floor(Math.random() * data.wheel.length);
-      wheelVals.push(data.wheel[randomIndex]);
-    }
-    return new Wheel(wheelVals);
+    let wheelVals = data.wheel.map(wedge => wedge.value);
+    let wheelColors = data.wheel.map(wedge => wedge.color);
+    return new Wheel(wheelVals, wheelColors);
   }
 }
 
