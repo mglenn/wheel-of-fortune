@@ -1,9 +1,6 @@
 import Player from './Player.js';
 import drawWheel from './wheelGraphic.js';
-
-// Where the SPIN arrow points, in degrees clockwise from the top of the wheel
-const POINTER_ANGLE = 234.5;
-const FULL_SPINS = 3;
+import { drawFrame, spinTo } from './wheelMotion.js';
 
 const domUpdates = {
 
@@ -95,18 +92,13 @@ const domUpdates = {
   },
 
   spinWheel(wedgeIndex, wedgeCount) {
-    let wedgeAngle = wedgeIndex * 360 / wedgeCount;
-    let landing = (POINTER_ANGLE - wedgeAngle + 360) % 360;
     $('.vowel-error').css('display', 'none');
-    $('.wheel-circle')[0].style.setProperty('--spin-end',
-      `${FULL_SPINS * 360 + landing}deg`);
-    $('.wheel-circle').toggleClass('wheel-spin');
+    spinTo(wedgeIndex * 360 / wedgeCount);
   },
 
   hideWheel() {
     $('.popup-cover').css('display', 'none');
     $('.wheel').toggleClass('slide-in');
-    $('.wheel-circle').toggleClass('wheel-spin');
   },
 
   populatePuzzleSquares(puzzle) {
@@ -248,6 +240,7 @@ const domUpdates = {
 
   displayWheelValues(wheel) {
     $('.wheel-circle').html(drawWheel(wheel.spinValues, wheel.colors));
+    drawFrame();
   },
 
   enableLetters() {
@@ -301,7 +294,7 @@ const domUpdates = {
     $('.popup-cover').css('display', 'none');
     $('.bonus-round-intro').css('display', 'none');
     $('header').html(
-      `<h1 class="bonus-round-header">BONUS RoUND</h1>
+      `<h1 class="bonus-round-header">BONUS ROUND</h1>
       <h2 class="bonus-instructions">Choose 1 vowel and 3 consonants</h2>`)
     $('header').css('display', 'block');
     $('.bank-accts').css('bottom', '35px');

@@ -1,5 +1,6 @@
 import Game from './Game.js';
 import domUpdates from './DOM.js';
+import { SPIN_DURATION } from './wheelMotion.js';
 
 let buzzer = new Audio('./audio/Buzzer.mp3');
 let chooseSound = new Audio('./audio/choose.mp3');
@@ -13,13 +14,14 @@ let game = new Game();
 let round;
 let puzzle;
 let wheel;
+let isSpinning = false;
 
 $('.start-button').on('click', init);
 $('.quit').on('click', quitHandler);
 $('.spin-button').on('click', game.setUpWheel);
 $('.solve-button').on('click', domUpdates.displaySolvePopup);
 $('.solve-input-button').on('click', solveHandler);
-$('.spin-text').on('click', spinHandler);
+$('.wheel-tilt, .wheel-marker').on('click', spinHandler);
 $('.vowel-button').on('click', vowelPurchaseHandler);
 $('.start-bonus-round').on('click', startBonusHandler);
 $('.bonus-round-intro').on('click', newGameHandler);
@@ -134,14 +136,19 @@ function solveBonusHandler(result) {
 }
 
 function spinHandler() {
+  if (isSpinning) {
+    return;
+  }
+  isSpinning = true;
   spinSound.play();
   domUpdates.spinWheel(wheel.chooseWedge(), wheel.spinValues.length);
   setTimeout(() => {
+    isSpinning = false;
     game.tearDownWheel(wheel, round);
     domUpdates.yellCurrentSpin(wheel.currentValue);
     setTimeout(domUpdates.yellCurrentSpin, 2000);
     badSpinHandler();
-  }, 3000);
+  }, SPIN_DURATION + 800);
 }
 
 function badSpinHandler() {

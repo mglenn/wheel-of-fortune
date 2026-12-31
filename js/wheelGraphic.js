@@ -1,7 +1,7 @@
 const RIM = 480;
-const HUB = 175;
+const HUB = 190;
 const TEXT_START = 462;
-const TEXT_END = 192;
+const TEXT_END = 205;
 const CAP_HEIGHT = 0.65;
 const LETTER_WIDTH = 0.6;
 const MAX_STRETCH = 1.5;
@@ -68,7 +68,7 @@ function drawWheel(values, colors = []) {
     let color = colors[i] || BONUS_COLORS[i % BONUS_COLORS.length];
     return drawWedge(value, color, i, wedgeAngle);
   }).join('');
-  return '<svg class="wheel-graphic" viewBox="-500 -500 1000 1000" ' +
+  return '<svg class="wheel-graphic" viewBox="-496 -496 992 992" ' +
     `role="img" aria-label="Prize wheel">${wedges}` +
     `<circle class="wheel-rim" r="${RIM + 8}"/>` +
     `<circle class="wheel-hub" r="${HUB}"/></svg>`;

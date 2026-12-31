@@ -157,7 +157,8 @@
       <div class="quit">
         <p class="quit-text">QUIT</p>
       </div><div class="round-container">
-        <p class="round-text">RoUND <span class="round-num">0</span></p>
+        <p class="round-text">ROUND</p>
+        <p class="round-num">0</p>
       </div>
     </div>
     <div class="solve-popup">
@@ -201,13 +202,37 @@
     </div>
   </main>
   <section class="wheel">
-    <div class="wheel-circle"></div>
-    <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24"><path d="M17 5h-17v14h17l7-7z"/></svg>
-    <p class="spin-text">SPIN</p>
+    <div class="wheel-tilt">
+      <div class="wheel-table">
+        <div class="wheel-circle"></div>
+      </div>
+    </div>
+    <canvas class="wheel-pegs"></canvas>
+    <button class="wheel-marker" type="button" aria-label="Spin the wheel">
+      <svg viewBox="0 0 100 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="marker-side" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#6d6f78"/>
+            <stop offset="0.35" stop-color="#c4c6cf"/>
+            <stop offset="1" stop-color="#565860"/>
+          </linearGradient>
+          <radialGradient id="marker-top" cx="0.38" cy="0.6" r="0.75">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.55" stop-color="#eceef3"/>
+            <stop offset="1" stop-color="#b3b6c1"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#marker-side)" d="M50 4C54 32 84 58 84 86L84 97A34 29 0 0 1 16 97L16 86C16 58 46 32 50 4Z"/>
+        <path fill="url(#marker-top)" d="M50 4C54 32 84 58 84 86A34 29 0 0 1 16 86C16 58 46 32 50 4Z"/>
+        <path fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="4" opacity="0.9" d="M43 42C37 55 26 66 25 82"/>
+        <ellipse cx="50" cy="86" rx="11" ry="9" fill="#8d909b"/>
+        <ellipse cx="50" cy="84" rx="11" ry="9" fill="#d9dbe2"/>
+      </svg>
+    </button>
   </section>
   <div class="bonus-round-intro">
-    <h2 class="winner-name"><span class="name-of-bonus-player">Player 1</span> <span class="win-message"> MoVES To THE BONUS RoUND!</span></h2>
-    <h2>ToTAL SCoRE: <span class="winner-money-pre-bonus">3000</span></h2>
+    <h2 class="winner-name"><span class="name-of-bonus-player">Player 1</span> <span class="win-message"> MOVES TO THE BONUS ROUND!</span></h2>
+    <h2>TOTAL SCORE: <span class="winner-money-pre-bonus">3000</span></h2>
     <button class="start-bonus-round">LET'S GO!</button>
   </div>
   <div class="popup-cover"></div>
