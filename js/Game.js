@@ -55,10 +55,12 @@ class Game {
   }
 
   endGame() {
-    let winner = this.players.sort((a, b) => {
+    let winner = this.players.slice().sort((a, b) => {
       return b.bankAcct - a.bankAcct;
     })[0];
     let winningScore = winner.bankAcct;
+    this.playerIndex = this.players.indexOf(winner);
+    domUpdates.displayNames(this.players, this.playerIndex);
     domUpdates.displayBonusIntro(winner.name, winningScore);
     return winner;
   }

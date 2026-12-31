@@ -26,7 +26,7 @@ $('.vowel-button').on('click', vowelPurchaseHandler);
 $('.start-bonus-round').on('click', startBonusHandler);
 $('.bonus-round-intro').on('click', newGameHandler);
 $('.keyboard-section').on('click', keyboardHandler);
-$('header').on('click', () => {
+$('.turn-buttons').on('click', () => {
   theme.volume = 0.7;
 });
 
@@ -63,7 +63,7 @@ function newRoundHandler() {
 
 function setUpRound() {
   domUpdates.resetPuzzleSquares();
-  game.bonusRound ? puzzle.populateBonus(puzzle.puzzleLength) : 
+  game.bonusRound ? puzzle.populateBonus() : 
     puzzle.populateBoard();
   domUpdates.updateCategory(puzzle);
   domUpdates.displayWheelValues(wheel);

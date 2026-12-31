@@ -1,5 +1,3 @@
-import domUpdates from './DOM.js';
-
 class Wheel {
   constructor(spinValues, colors = []) {
     this.spinValues = spinValues;
@@ -19,7 +17,6 @@ class Wheel {
     }
     this.currentValue = this.spinValues[this.currentIndex];
     this.currentIndex = null;
-    domUpdates.updateCurrentSpin(this.currentValue);
   }
 }
 

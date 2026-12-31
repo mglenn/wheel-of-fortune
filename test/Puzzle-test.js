@@ -37,10 +37,10 @@ describe('Puzzle', () => {
   });
 
   it('should set up the board with the current puzzle', () => {
+    let squares = [...`${' '.repeat(17)}Armchair`.padEnd(56)];
     puzzle.populateBoard();
     expect(domUpdates.populatePuzzleSquares).to.have.been.called(1);
-    expect(domUpdates.populatePuzzleSquares).to.have.been.called.with(
-      ['A', 'r', 'm', 'c', 'h', 'a', 'i', 'r']);
+    expect(domUpdates.populatePuzzleSquares).to.have.been.called.with(squares);
   });
 
   it('should be able to check whether a guess is correct', () => {

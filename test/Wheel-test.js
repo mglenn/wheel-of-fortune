@@ -2,10 +2,6 @@ const chai = require('chai');
 const expect = chai.expect;
 const Wheel = require('../js/Wheel.js')
 global.data = require('../js/data.js');
-global.domUpdates = require('../js/DOM.js');
-const spies = require('chai-spies');
-chai.use(spies);
-chai.spy.on(global.domUpdates, ['updateCurrentSpin'], () => true);
 
 describe('Wheel Class', () => {
 
@@ -23,7 +19,6 @@ describe('Wheel Class', () => {
   it('should be able to choose a random value when spun', () => {
     wheel.grabSpinValue();
     expect(wheel.spinValues).to.include(wheel.currentValue);
-    expect(domUpdates.updateCurrentSpin).to.have.been.called(1);
   });
 
   it('should land on the wedge that was chosen', () => {

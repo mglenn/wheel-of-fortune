@@ -2,6 +2,10 @@ import Player from './Player.js';
 import drawWheel from './wheelGraphic.js';
 import { drawFrame, spinTo } from './wheelMotion.js';
 
+function formatMoney(amount) {
+  return `$${amount.toLocaleString('en-US')}`;
+}
+
 const domUpdates = {
 
   getPlayerNames() {
@@ -15,7 +19,6 @@ const domUpdates = {
   getPlayerOne() {
     if ($('.player1-name').val()) {
       var playerOne = new Player($('.player1-name').val());
-      $('.player1-ba').text(`${$('.player1-name').val()}: $`);
     } else {
       var playerOne = new Player('Player 1');
     }
@@ -25,7 +28,6 @@ const domUpdates = {
   getPlayerTwo() {
     if ($('.player2-name').val()) {
       var playerTwo = new Player($('.player2-name').val());
-      $('.player2-ba').text(`${$('.player2-name').val()}: $`);
     } else {
       var playerTwo = new Player('Player 2');
     }
@@ -35,7 +37,6 @@ const domUpdates = {
   getPlayerThree() {
     if ($('.player3-name').val()) {
       var playerThree = new Player($('.player3-name').val());
-      $('.player3-ba').text(`${$('.player3-name').val()}: $`);
     } else {
       var playerThree = new Player('Player 3');
     }
@@ -53,35 +54,23 @@ const domUpdates = {
     $('.popup-cover').css('display', 'none');
   },
 
-  displayNames(playerArray, index) {
-    $('.game-winner').text(playerArray[index].name);
-    $('.winning-score').text(playerArray[index].wallet);
-    if (index === 2) {
-      $('.on-deck-name').text(playerArray[0].name);
-      $('.on-deck-score').text(playerArray[0].wallet);
-      $('.in-the-hole-name').text(playerArray[1].name);
-      $('.in-the-hole-score').text(playerArray[1].wallet);
-    } else if (index === 1) {
-      $('.on-deck-name').text(playerArray[2].name);
-      $('.on-deck-score').text(playerArray[2].wallet);
-      $('.in-the-hole-name').text(playerArray[0].name);
-      $('.in-the-hole-score').text(playerArray[0].wallet);
-    } else {
-      $('.on-deck-name').text(playerArray[1].name);
-      $('.on-deck-score').text(playerArray[1].wallet);
-      $('.in-the-hole-name').text(playerArray[2].name);
-      $('.in-the-hole-score').text(playerArray[2].wallet);
-    }
-    
-      
+  displayNames(players, index) {
+    players.forEach((player, i) => {
+      let box = $(`.player${i + 1}-box`);
+      box.find('.player-name').text(player.name);
+      box.find('.player-score').text(formatMoney(player.wallet));
+      box.find('.player-bank-num').text(formatMoney(player.bankAcct));
+      box.toggleClass('active-player', i === index);
+    });
   },
 
   displayWinner(winner, score) {
-    $('.game-winner').text(`${winner} WINS!!`);
-    $('.winning-score').text(score);
+    $('.active-player .player-name').text(`${winner} WINS!!`);
+    $('.active-player .player-score').text(formatMoney(score));
   },
 
   goToHomeScreen() {
+    $('body').removeClass('bonus-round');
     $('.home-screen').css('display', 'flex');
     $('.popup-cover').css('display', 'unset');
   },
@@ -106,24 +95,17 @@ const domUpdates = {
     let revealSound = new Audio('./audio/reveal.mp3');
     revealSound.play();
     puzzle.forEach((letter, i) => {
-      if (letter === '-' || letter === '&' || letter === '\'') {
-        $(letterBoxArray[i]).text(letter);
-        $(letterBoxArray[i]).parent().css('background', 'white');
-      } else if (letter !== ' ') {
-        $(letterBoxArray[i]).text(letter);
-        $(letterBoxArray[i]).css('opacity', 0);
-        $(letterBoxArray[i]).parent().css('background', 'white');
-      } else if (letter === ' ') {
-        $(letterBoxArray[i]).text(' ');
-        $(letterBoxArray[i]).parent().css('background', '#1c7455')
-      }
+      let isLetter = !['-', '&', '\'', ' '].includes(letter);
+      $(letterBoxArray[i]).text(letter);
+      $(letterBoxArray[i]).css('opacity', isLetter ? 0 : 1);
+      $(letterBoxArray[i]).parent().toggleClass('lit', letter !== ' ');
     });
   },
 
-  showBonusLetters(length) {
-    let letterBoxArray = Array.from($('.letter-content'));
+  showBonusLetters() {
+    let letterBoxArray = Array.from($('.lit .letter-content'));
     for (let i = 0; i < 7; i++) {
-      let rand = Math.floor(Math.random() * length);
+      let rand = Math.floor(Math.random() * letterBoxArray.length);
       $(letterBoxArray[rand]).css('opacity', 1);
     }
   },
@@ -144,7 +126,7 @@ const domUpdates = {
     let letterBoxArray = Array.from($('.letter-content'));
     letterBoxArray.forEach(box => {
       $(box).text('');
-      $(box).parent().css('background', '#1c7455')
+      $(box).parent().removeClass('lit');
     })
   },
 
@@ -178,25 +160,8 @@ const domUpdates = {
     });
   },
 
-  newPlayerTurn(array, index) {
-    $('.game-winner').text(array[index].name);
-    $('.winning-score').text(array[index].wallet);
-    if (index === 2) {
-      $('.on-deck-name').text(array[0].name);
-      $('.on-deck-score').text(array[0].wallet);
-      $('.in-the-hole-name').text(array[1].name)
-      $('.in-the-hole-score').text(array[1].wallet)
-    } else if (index === 1) {
-      $('.on-deck-name').text(array[2].name);
-      $('.on-deck-score').text(array[2].wallet);
-      $('.in-the-hole-name').text(array[0].name)
-      $('.in-the-hole-score').text(array[0].wallet)
-    } else {
-      $('.on-deck-name').text(array[1].name);
-      $('.on-deck-score').text(array[1].wallet);
-      $('.in-the-hole-name').text(array[2].name)
-      $('.in-the-hole-score').text(array[2].wallet)
-    }
+  newPlayerTurn(players, index) {
+    domUpdates.displayNames(players, index);
   },
 
   highlightVowels() {
@@ -220,11 +185,7 @@ const domUpdates = {
   },
 
   updateWallet(player) {
-    $('.winning-score').text(player.wallet);
-  },
-
-  updateCurrentSpin(value) {
-    $('.spin-number').text(value)
+    $('.active-player .player-score').text(formatMoney(player.wallet));
   },
 
   yellCurrentSpin(value) {
@@ -271,16 +232,12 @@ const domUpdates = {
   },
 
   updateBankAccts(winner, i) {
-    $(`.player${i + 1}-ba-num`).text(winner.bankAcct);
+    $(`.player${i + 1}-box .player-bank-num`).
+      text(formatMoney(winner.bankAcct));
   },
 
   clearBankAccts() {
-    $('.player1-ba-num').text('0');
-    $('.player2-ba-num').text('0');
-    $('.player3-ba-num').text('0');
-    $('.player1-ba').text('P1: $');
-    $('.player2-ba').text('P2: $');
-    $('.player3-ba').text('P3: $')
+    $('.player-bank-num').text(formatMoney(0));
   },
 
   displayBonusIntro(winner, score) {
@@ -293,43 +250,18 @@ const domUpdates = {
   startBonusRound() {
     $('.popup-cover').css('display', 'none');
     $('.bonus-round-intro').css('display', 'none');
-    $('header').html(
-      `<h1 class="bonus-round-header">BONUS ROUND</h1>
-      <h2 class="bonus-instructions">Choose 1 vowel and 3 consonants</h2>`)
-    $('header').css('display', 'block');
-    $('.bank-accts').css('bottom', '35px');
+    $('body').addClass('bonus-round');
   },
 
   resetGameDisplay() {
-    $('.spin-number').text('--');
     $('.bonus-round-intro').css('display', 'none');
     $('.popup-cover').css('display', 'none');
-    $('header').css('display', 'unset');
-    $('header').html(
-      `<header>
-        <div class="on-deck">
-          <h2 class="on-deck-name">player 2</h2>
-          <h2 class="on-deck-score">2,000</h2>
-        </div>
-        <div class="at-bat">
-          <h2 class="game-winner">player 1</h2>
-          <h2 class="winning-score">2,000</h2>
-          <button class="spin-button top-buttons">SPIN</button>
-          <button class="solve-button top-buttons">SOLVE</button>
-          <button class="vowel-button top-buttons">VOWEL</button>
-        </div>
-        <div class="in-the-hole">
-          <h2 class="in-the-hole-name">player 3</h2>
-          <h2 class="in-the-hole-score">2,000</h2>
-        </div>
-      </header>`);
   },
 
   resetOnQuit() {
     $('.vowel-error').css('display', 'none');
     $('.solve-popup').css('display', 'none');
     $('.solve-input').val('');
-    $('.spin-number').text('--');
   }
 
 }

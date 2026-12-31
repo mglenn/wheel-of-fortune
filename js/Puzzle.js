@@ -1,4 +1,5 @@
 import domUpdates from './DOM.js';
+import layoutPuzzle from './puzzleLayout.js';
 
 class Puzzle {
   constructor(currentPuzzle) {
@@ -10,14 +11,14 @@ class Puzzle {
   }
 
   populateBoard() {
-    let puzzleArray = this.currentPuzzle.correct_answer.split('');
+    let puzzleArray = layoutPuzzle(this.currentPuzzle.correct_answer);
     domUpdates.populatePuzzleSquares(puzzleArray);
   }
 
-  populateBonus(puzzleLength) {
-    let puzzleArray = this.currentPuzzle.correct_answer.split('');
+  populateBonus() {
+    let puzzleArray = layoutPuzzle(this.currentPuzzle.correct_answer);
     domUpdates.populatePuzzleSquares(puzzleArray);
-    domUpdates.showBonusLetters(puzzleLength);
+    domUpdates.showBonusLetters();
   }
 
   checkIfConsonantEnabled(e) {
