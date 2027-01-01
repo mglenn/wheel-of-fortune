@@ -38,6 +38,13 @@ const domUpdates = {
     });
   },
 
+  // For the bonus round shortcut, which works without any names
+  fillMissingName() {
+    if (!this.getPlayerNames().length) {
+      $('.player1-name').val('Player 1');
+    }
+  },
+
   goToGameScreen() {
     $('.home-screen').css('display', 'none');
     $('.popup-cover').css('display', 'none');
@@ -91,12 +98,19 @@ const domUpdates = {
     });
   },
 
-  showBonusLetters() {
-    let letterBoxArray = Array.from($('.lit .letter-content'));
-    for (let i = 0; i < 7; i++) {
-      let rand = Math.floor(Math.random() * letterBoxArray.length);
-      $(letterBoxArray[rand]).css('opacity', 1);
-    }
+  displayBonusHint(hint) {
+    $('.bonus-instructions').text(hint);
+  },
+
+  // Highlights the letters in play and unlocks those that can still be picked
+  displayBonusKeys(lettersInPlay, canPick) {
+    Array.from($('.keyboard-letters')).forEach(key => {
+      let letter = $(key).text();
+      let isOpen = canPick(letter);
+      $(key).toggleClass('picked', lettersInPlay.includes(letter));
+      $(key).toggleClass('temp-disabled', !isOpen);
+      $(key).toggleClass('active-vowel', isOpen && $(key).hasClass('vowel'));
+    });
   },
 
   newRoundKeyboard() {
@@ -110,6 +124,7 @@ const domUpdates = {
     });
     this.resetVowels();
     this.disableKeyboard();
+    $('.keyboard-letters').removeClass('picked');
   },
 
   resetPuzzleSquares() {
@@ -190,7 +205,7 @@ const domUpdates = {
   },
 
   displayWheelValues(wheel) {
-    $('.wheel-circle').html(drawWheel(wheel.spinValues, wheel.colors));
+    $('.wheel-circle').html(drawWheel(wheel));
     drawFrame();
   },
 
@@ -210,8 +225,23 @@ const domUpdates = {
   },
 
   displaySolvePopup() {
+    $('.solve-prompt').text('Enter your guess:');
     $('.solve-popup').css('display', 'flex');
     $('.solve-input').focus();
+  },
+
+  // Keeps the guess box open and gives it a shake
+  askForAnotherGuess() {
+    $('.solve-prompt').text('Not quite, guess again:');
+    $('.solve-input').focus();
+    $('.solve-popup')[0].animate({
+      transform: [0, -12, 12, -8, 8, 0].map(x => `translateX(${x}px)`)
+    }, 350);
+  },
+
+  displaySolveTime(secondsLeft) {
+    $('.solve-timer').text(secondsLeft).
+      toggleClass('time-low', secondsLeft <= 3);
   },
 
   hideSolvePopup() {
@@ -234,7 +264,20 @@ const domUpdates = {
     $('.win-message').text(' MOVES TO THE BONUS ROUND!');
     $('.start-bonus-round').show();
     $('.new-game').hide();
-    $('.winner-money-pre-bonus').text(score);
+    $('.prize').hide();
+    $('.winner-money-pre-bonus').text(formatMoney(score));
+  },
+
+  displayBonusResult(didWin, prize, total) {
+    $('.popup-cover').css('display', 'unset');
+    $('.bonus-round-intro').css('display', 'flex');
+    $('.win-message').text(didWin ? ' WINS THE BONUS!' : ' RAN OUT OF TIME!');
+    $('.prize-label').text(didWin ? 'You won' : 'The prize was');
+    $('.prize-amount').text(formatMoney(prize));
+    $('.prize').show();
+    $('.winner-money-pre-bonus').text(formatMoney(total));
+    $('.start-bonus-round').hide();
+    $('.new-game').show();
   },
 
   startBonusRound() {

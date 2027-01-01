@@ -36,8 +36,7 @@ class Game {
     } else if (this.round === 5) {
       this.bonusRound = true;
       $('.round-num').text('$');
-      return new BonusRound(data.puzzles[bonusRoundPuzzles].puzzle_bank,
-        data.bonusWheel);
+      return new BonusRound(data.puzzles[bonusRoundPuzzles].puzzle_bank);
     } else {
       return new Round(data.puzzles[puzzleKeyIndex].puzzle_bank, data.wheel);
     }
@@ -92,16 +91,6 @@ class Game {
       round.bonusWheelValue = wheel.currentValue;
     }
   }
-
-  clickCounter(round) {
-    if (round.keyBoardClickCount < 2) {
-      domUpdates.enableLetters();
-      round.keyBoardClickCount++;
-    } else {
-      domUpdates.displaySolvePopup();
-    }
-  }
-
 }
 
 

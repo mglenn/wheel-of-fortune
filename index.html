@@ -4,7 +4,7 @@
   <title>Wheel of !Fortune</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&family=Zilla+Slab:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Roboto+Condensed:wght@700&family=Zilla+Slab:wght@700&display=swap">
   <link rel="stylesheet" type="text/css" href="styles.css">
 </head>
 <body>
@@ -116,11 +116,19 @@
         </div>
         <div class="bonus-banner">
           <h2 class="bonus-round-header">Bonus Round</h2>
-          <p class="bonus-instructions">Choose 1 vowel and 3 consonants</p>
+          <p class="bonus-instructions">Spin to choose a prize envelope</p>
         </div>
         <div class="vowel-error">
           <h2>Not enough money, spin the wheel!</h2>
         </div>
+        <form class="solve-popup" autocomplete="off">
+          <p class="solve-timer" role="timer">15</p>
+          <label class="solve-label">
+            <span class="solve-prompt">Enter your guess:</span>
+            <input class="solve-input" type="text">
+          </label>
+          <button class="solve-input-button">Enter Guess</button>
+        </form>
       </div>
       <div class="players">
         <div class="player player1-box player-red">
@@ -138,11 +146,6 @@
           <p class="player-score">$0</p>
           <p class="player-bank">Bank <span class="player-bank-num">$0</span></p>
         </div>
-      </div>
-      <div class="solve-popup">
-        <h2>Enter your guess:</h2>
-        <input class="solve-input" type="text" autofocus>
-        <button class="solve-input-button">Enter Guess</button>
       </div>
     </div>
   </main>
@@ -177,6 +180,13 @@
   </section>
   <div class="bonus-round-intro">
     <h2 class="winner-name"><span class="name-of-bonus-player">Player 1</span> <span class="win-message"> MOVES TO THE BONUS ROUND!</span></h2>
+    <div class="prize">
+      <p class="prize-label">You won</p>
+      <div class="envelope">
+        <div class="envelope-card"><span class="prize-amount">$40,000</span></div>
+        <div class="envelope-front"></div>
+      </div>
+    </div>
     <h2>TOTAL SCORE: <span class="winner-money-pre-bonus">3000</span></h2>
     <button class="start-bonus-round">LET'S GO!</button>
     <button class="new-game">NEW GAME</button>
@@ -205,7 +215,10 @@
     <input class="name-input player2-name" type="text" name="player2" placeholder="Enter Player 2 Name">
     <input class="name-input player3-name" type="text" name="player3" placeholder="Enter Player 3 Name">
     <p class="name-note" role="status">Leave a name blank to play with fewer people</p>
-    <button class="start-button">START</button>
+    <div class="start-buttons">
+      <button class="start-button">START</button>
+      <button class="bonus-shortcut" type="button" hidden>BONUS ROUND</button>
+    </div>
   </div>
 </body>
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>

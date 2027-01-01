@@ -1,7 +1,9 @@
 class Wheel {
-  constructor(spinValues, colors = []) {
+  constructor(spinValues, colors = [], labels = null) {
     this.spinValues = spinValues;
     this.colors = colors;
+    // Shown instead of the values, to keep them secret
+    this.labels = labels;
     this.currentIndex = null;
     this.currentValue = null;
   }

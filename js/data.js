@@ -34,13 +34,39 @@ const data = {
     { value: 650, color: '#dda6d4' },
     { value: 950, color: '#ff8f2e' }
   ],
+  // Spells AMERICA'S GAME, SPIN & WIN clockwise from the top of the wheel
   bonusWheel: [
-  20000,
-  3000,
-  4000,
-  5000,
-  6000,
-  7000
+    { label: 'A', color: '#6430bd' },
+    { label: 'M', color: '#6430bd' },
+    { label: 'E', color: '#14249c' },
+    { label: 'R', color: '#14249c' },
+    { label: 'I', color: '#1c86cc' },
+    { label: 'C', color: '#1c86cc' },
+    { label: 'A', color: '#6430bd' },
+    { label: '’', color: '#6430bd' },
+    { label: 'S', color: '#14249c' },
+    { label: '★', color: '#14249c' },
+    { label: 'G', color: '#1c86cc' },
+    { label: 'A', color: '#1c86cc' },
+    { label: 'M', color: '#6430bd' },
+    { label: 'E', color: '#6430bd' },
+    { label: '★★', color: '#14249c' },
+    { label: 'S', color: '#14249c' },
+    { label: 'P', color: '#1c86cc' },
+    { label: 'I', color: '#1c86cc' },
+    { label: 'N', color: '#6430bd' },
+    { label: '&amp;', color: '#6430bd' },
+    { label: 'W', color: '#14249c' },
+    { label: 'I', color: '#14249c' },
+    { label: 'N', color: '#1c86cc' },
+    { label: '★★★', color: '#1c86cc' }
+  ],
+  // One for each envelope on the bonus wheel. They are shuffled for each game.
+  bonusPrizes: [
+    40000, 40000, 40000, 40000, 40000, 40000, 40000, 40000,
+    45000, 45000, 45000, 45000, 45000, 45000,
+    50000, 50000, 50000, 50000, 50000,
+    60000, 60000, 75000, 75000, 100000
   ],
   puzzles: {
     one_word_answers: {
@@ -516,7 +542,7 @@ const data = {
           {  
           category: 'The 90s',
           number_of_words: 3,
-          total_number_of_letters: 13,
+          total_number_of_letters: 17,
           first_word: 3, 
           description:'Puzzles pertaining to the decade in question.',
           correct_answer: 'Air Jordan Sneakers',
@@ -802,7 +828,7 @@ const data = {
         {  
           category:'Rhyme Time',
           number_of_words: 4,
-          total_number_of_letters: 22,
+          total_number_of_letters: 21,
           first_word: 2,
           description: 'Rhyming word(s) or phrase(s).',
           correct_answer: 'An Attitude of Gratitude',

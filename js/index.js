@@ -25,12 +25,24 @@ let round;
 let puzzle;
 let wheel;
 let isSpinning = false;
+let solveTimer;
+
+const BONUS_SOLVE_SECONDS = 15;
+
+// Adding ?mode=test to the address shows the bonus round shortcut
+const IS_TEST_MODE =
+  new URLSearchParams(window.location.search).get('mode') === 'test';
 
 $('.start-button').on('click', init);
+$('.bonus-shortcut').prop('hidden', !IS_TEST_MODE).
+  on('click', bonusShortcutHandler);
 $('.quit').on('click', quitHandler);
 $('.spin-button').on('click', game.setUpWheel);
 $('.solve-button').on('click', domUpdates.displaySolvePopup);
-$('.solve-input-button').on('click', solveHandler);
+$('.solve-popup').on('submit', e => {
+  e.preventDefault();
+  solveHandler();
+});
 $('.wheel-tilt, .wheel-marker').on('click', spinHandler);
 $('.vowel-button').on('click', vowelPurchaseHandler);
 $('.start-bonus-round').on('click', startBonusHandler);
@@ -73,6 +85,14 @@ function init() {
   }, 1000);
 }
 
+// Skips the first four rounds
+function bonusShortcutHandler() {
+  domUpdates.fillMissingName();
+  game.round = 4;
+  init();
+  startBonusHandler();
+}
+
 function newRoundHandler() {
   round = game.startRound();
   domUpdates.displayNames(game.players, game.playerIndex);
@@ -80,7 +100,6 @@ function newRoundHandler() {
     round.bonusPlayer = game.endGame();
     puzzle = round.generateBonusPuzzle(game.lastPuzzle);
     wheel = round.generateBonusWheel();
-    domUpdates.highlightVowels();
   } else {
     puzzle = round.generatePuzzle();
     game.lastPuzzle = puzzle;
@@ -92,14 +111,14 @@ function newRoundHandler() {
 function setUpRound() {
   domUpdates.resetPuzzleSquares();
   playEffect(newPuzzleSound);
-  game.bonusRound ? puzzle.populateBonus() : 
-    puzzle.populateBoard();
+  puzzle.populateBoard();
   domUpdates.updateCategory(puzzle);
   domUpdates.displayWheelValues(wheel);
   domUpdates.newRoundKeyboard();
 }
 
 function quitHandler() {
+  clearInterval(solveTimer);
   domUpdates.resetOnQuit();
   game.quitGame();
 }
@@ -121,7 +140,7 @@ function finishRound() {
   if (game.bonusRound) {
     round.bonusPlayer.wallet = 0;
     game.endRound();
-    solveBonusHandler(true);
+    round.postBonusResult(true);
   } else {
     game.endRound();
     setTimeout(newRoundHandler, 2500);
@@ -137,8 +156,78 @@ function vowelPurchaseHandler() {
 
 function startBonusHandler() {
   domUpdates.startBonusRound();
+  domUpdates.displayBonusHint('Spin to choose a prize envelope');
   domUpdates.displayWheel();
-  domUpdates.highlightVowels();
+}
+
+// Shows R, S, T, L, N and E, then lets the player pick their own letters
+function giveBonusLetters() {
+  let isFound = puzzle.revealLetters(round.givenLetters);
+  playEffect(isFound ? letterSound : incorrectSound);
+  displayBonusPicks();
+}
+
+function displayBonusPicks() {
+  let { consonants, vowels } = round.countPicksLeft();
+  let left = [];
+  if (consonants) {
+    left.push(`${consonants} consonant${consonants > 1 ? 's' : ''}`);
+  }
+  if (vowels) {
+    left.push(`${vowels} vowel`);
+  }
+  domUpdates.displayBonusHint(left.length ? `Pick ${left.join(' and ')}` :
+    'Solve the puzzle');
+  domUpdates.displayBonusKeys([...round.givenLetters, ...round.pickedLetters],
+    letter => round.canPick(letter));
+}
+
+// The picks are shown together once the player has chosen them all
+function pickBonusLetter(letter) {
+  if (!round.canPick(letter)) {
+    return;
+  }
+  round.pickedLetters.push(letter);
+  displayBonusPicks();
+  let { consonants, vowels } = round.countPicksLeft();
+  if (!consonants && !vowels) {
+    afterBonusPause(revealBonusPicks, 1000);
+  }
+}
+
+function revealBonusPicks() {
+  let isFound = puzzle.revealLetters(round.pickedLetters);
+  playEffect(isFound ? letterSound : incorrectSound);
+  if (puzzle.completed) {
+    checkIfPuzzleSolved();
+  } else {
+    afterBonusPause(startBonusSolve, 1000);
+  }
+}
+
+// When the time runs out, whatever has been typed counts as the guess
+function startBonusSolve() {
+  let secondsLeft = BONUS_SOLVE_SECONDS;
+  domUpdates.displaySolveTime(secondsLeft);
+  domUpdates.displaySolvePopup();
+  clearInterval(solveTimer);
+  solveTimer = setInterval(() => {
+    secondsLeft--;
+    domUpdates.displaySolveTime(secondsLeft);
+    if (secondsLeft === 0) {
+      solveHandler(true);
+    }
+  }, 1000);
+}
+
+// Does nothing if the player has quit in the meantime
+function afterBonusPause(action, time) {
+  let currentRound = round;
+  setTimeout(() => {
+    if (game.bonusRound && round === currentRound) {
+      action();
+    }
+  }, time);
 }
 
 function newGameHandler(e) {
@@ -148,9 +237,21 @@ function newGameHandler(e) {
   }
 }
 
-function solveHandler() {
+// The player can keep guessing until the time runs out
+function retryBonusSolve(guess) {
+  if (guess.trim()) {
+    playEffect(incorrectSound);
+    domUpdates.askForAnotherGuess();
+  }
+}
+
+function solveHandler(isTimeUp = false) {
   let guess = $('.solve-input').val().toLowerCase();
   $('.solve-input').val('');
+  if (game.bonusRound && !isTimeUp && !puzzle.isAnswer(guess)) {
+    return retryBonusSolve(guess);
+  }
+  clearInterval(solveTimer);
   let result = puzzle.solvePuzzle(guess);
   if (result) {
     chooseSound.pause();
@@ -161,22 +262,12 @@ function solveHandler() {
     chooseSound.pause();
     playLoopingAudio(theme);
     playEffect(bonusLostSound);
-    solveBonusHandler(result);
+    round.postBonusResult(false);
   } else {
     playEffect(incorrectSound);
     game.endTurn();
   }
 };
-
-function solveBonusHandler(result) {
-  if (result) {
-    round.didWinBonus = true;
-    round.postBonusResult();
-  } else {
-    round.didWinBonus = false;
-    round.postBonusResult();
-  }
-}
 
 function spinHandler() {
   if (isSpinning) {
@@ -188,9 +279,11 @@ function spinHandler() {
   setTimeout(() => {
     isSpinning = false;
     game.tearDownWheel(wheel, round);
-    domUpdates.yellCurrentSpin(wheel.currentValue);
+    domUpdates.yellCurrentSpin(game.bonusRound ? 'PRIZE CHOSEN' :
+      wheel.currentValue);
     setTimeout(domUpdates.yellCurrentSpin, 2000);
     badSpinHandler();
+    game.bonusRound ? afterBonusPause(giveBonusLetters, 2200) : null;
   }, SPIN_DURATION + 800);
 }
 
@@ -214,6 +307,12 @@ function keyboardHandler(e) {
   $('.vowel-error').css('display', 'none');
   let currentTurn = game.players[game.playerIndex];
   let currentGuess = $(e.target).text();
+  if (game.bonusRound) {
+    if ($(e.target).is('.keyboard-letters:not(.temp-disabled)')) {
+      pickBonusLetter(currentGuess);
+    }
+    return;
+  }
   if (['A', 'E', 'I', 'O', 'U'].includes(currentGuess)) {
     vowelGuessHandler(currentGuess, currentTurn, e);
   } else {
@@ -238,7 +337,6 @@ function guessActiveVowel(currentGuess, currentTurn, e) {
   } else {
     wrongLetterHandler();
   }
-  game.bonusRound ? domUpdates.enableLetters() : null;
 }
 
 function consonantGuessHandler(currentGuess, currentTurn, e) {
@@ -253,13 +351,9 @@ function consonantGuessHandler(currentGuess, currentTurn, e) {
   } else {
     wrongLetterHandler();
   }
-  if (game.bonusRound && !puzzle.completed) {
-    game.clickCounter(round);
-  }
 }
 
-// The bonus round has one player, so a wrong letter doesn't pass the turn
 function wrongLetterHandler() {
   playEffect(incorrectSound);
-  game.bonusRound ? domUpdates.disableKeyboard() : game.endTurn();
+  game.endTurn();
 }

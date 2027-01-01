@@ -66,6 +66,7 @@ h2 {
 
 .top-buttons,
 .start-button,
+.bonus-shortcut,
 .solve-popup button,
 .start-bonus-round,
 .new-game {
@@ -89,6 +90,7 @@ h2 {
 
 .top-buttons:hover,
 .start-button:hover,
+.bonus-shortcut:hover,
 .solve-popup button:hover,
 .start-bonus-round:hover,
 .new-game:hover {
@@ -266,6 +268,11 @@ main {
   cursor: default;
 }
 
+.picked,
+.picked:hover {
+  background: linear-gradient(#ffd75e, #e0a92c);
+}
+
 .active-vowel {
   background: linear-gradient(#51ef88, #3ed673);
   border: 2px solid #2eaa59;
@@ -428,6 +435,43 @@ main {
   stroke-width: 2;
 }
 
+/* The bonus wheel: AMERICA'S GAME, SPIN & WIN */
+.bonus-letter {
+  fill: #ffd91f;
+  font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #1b1440;
+  stroke-linejoin: round;
+  stroke-width: 9;
+}
+
+.bonus-slot {
+  fill: #3a2c14;
+  stroke: #c9a24a;
+  stroke-width: 3;
+}
+
+.bonus-envelope {
+  stroke: #fff3cf;
+  stroke-width: 3;
+}
+
+.bonus-ring {
+  fill: #4358c9;
+  stroke: #aebcf5;
+  stroke-width: 4;
+}
+
+.bonus-light {
+  fill: white;
+}
+
+.bonus-hub {
+  stroke: #5d678f;
+  stroke-width: 3;
+}
+
 .slide-in {
   animation: slide 1s ease;
   transform: translateX(0);
@@ -588,6 +632,17 @@ main {
   background: #b3121b;
 }
 
+.start-buttons {
+  display: flex;
+  gap: 14px;
+}
+
+.bonus-shortcut {
+  background: linear-gradient(#5b7cf0, #2b3fb4);
+  border-color: #1f2d86;
+  width: 180px;
+}
+
 .start-button {
   box-shadow: 0px 3px 11px 2px rgba(0, 0, 0, 0.6);
 }
@@ -716,38 +771,63 @@ main {
   }
 }
 
+/* Covers the letter keys but leaves the category above them in view */
 .solve-popup {
   align-items: center;
   background-color: #d8d8d8;
+  border: 4px solid grey;
   border-radius: 15px;
-  border: 5px solid grey;
+  bottom: 0;
   display: none;
-  flex-direction: column;
-  height: 190px;
-  justify-content: space-around;
+  gap: 20px;
+  justify-content: center;
   left: 0;
   margin: 0 auto;
+  padding: 0 20px;
   position: absolute;
   right: 0;
-  top: 10px;
-  width: min(650px, 96%);
+  top: 0;
+  width: min(720px, 100%);
   z-index: 2;
 }
 
+.solve-label {
+  flex: 1;
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-align: left;
+}
+
 .solve-input {
-  font-size: 1.2rem;
-  height: 35px;
-  margin-bottom: 10px;
-  width: 300px;
+  display: block;
+  font-size: 1.3rem;
+  height: 38px;
+  margin-top: 6px;
+  width: 100%;
 }
 
-.solve-popup h2 {
-  font-size: 1.7rem;
-  margin-bottom: 5px;
+.solve-timer {
+  align-items: center;
+  background: #14249c;
+  border: 3px solid #eeb32e;
+  border-radius: 50%;
+  color: white;
+  display: none;
+  flex: none;
+  font-size: 2.2rem;
+  font-weight: bold;
+  height: 72px;
+  justify-content: center;
+  margin: 0;
+  width: 72px;
 }
 
-.solve-popup button {
-  margin-bottom: 5px;
+.bonus-round .solve-timer {
+  display: flex;
+}
+
+.solve-timer.time-low {
+  background: #c4161c;
 }
 
 .bonus-round-intro {
@@ -757,10 +837,10 @@ main {
   border-radius: 15px;
   display: none;
   flex-direction: column;
-  height: 250px;
   justify-content: space-around;
   left: 0;
   margin: 0 auto;
+  min-height: 250px;
   padding-bottom: 20px;
   position: absolute;
   right: 0;
@@ -776,6 +856,62 @@ main {
 
 .name-of-bonus-player {
   font-size: 2rem;
+}
+
+.prize-label {
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+}
+
+.envelope {
+  background: linear-gradient(#a97c27, #a97c27) bottom / 100% 100px no-repeat;
+  border-radius: 0 0 8px 8px;
+  height: 170px;
+  margin: 0 auto 8px;
+  position: relative;
+  width: 230px;
+}
+
+/* The card slides up out of the envelope to show the prize */
+.envelope-card {
+  animation: open-envelope 1s .4s ease-out backwards;
+  background: #fffdf3;
+  border-radius: 6px;
+  bottom: 20px;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+  height: 145px;
+  left: 14px;
+  overflow: hidden;
+  position: absolute;
+  right: 14px;
+}
+
+.prize-amount {
+  color: #14249c;
+  display: block;
+  font-size: 2.5rem;
+  line-height: 1;
+  padding-top: 18px;
+}
+
+.envelope-front {
+  background: linear-gradient(#f0c968, #d9a441);
+  border-radius: 0 0 8px 8px;
+  bottom: 0;
+  clip-path: polygon(0 0, 50% 45%, 100% 0, 100% 100%, 0 100%);
+  height: 100px;
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+@keyframes open-envelope {
+  0% {
+    height: 30px;
+  }
+  100% {
+    height: 145px;
+  }
 }
 
 .bonus-banner {

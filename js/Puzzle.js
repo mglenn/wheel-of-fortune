@@ -15,10 +15,11 @@ class Puzzle {
     domUpdates.populatePuzzleSquares(puzzleArray);
   }
 
-  populateBonus() {
-    let puzzleArray = layoutPuzzle(this.currentPuzzle.correct_answer);
-    domUpdates.populatePuzzleSquares(puzzleArray);
-    domUpdates.showBonusLetters();
+  // Shows several letters at once and says whether any were in the puzzle
+  revealLetters(letters) {
+    let countBefore = this.correctCount;
+    letters.forEach(letter => this.countCorrectLetters(letter));
+    return this.correctCount > countBefore;
   }
 
   checkIfConsonantEnabled(e) {
@@ -67,8 +68,12 @@ class Puzzle {
     }
   }
 
+  isAnswer(guess) {
+    return guess === this.currentPuzzle.correct_answer.toLowerCase();
+  }
+
   solvePuzzle(guess) {
-    if (guess === this.currentPuzzle.correct_answer.toLowerCase()) {
+    if (this.isAnswer(guess)) {
       domUpdates.hideSolvePopup();
       domUpdates.yellCurrentSpin('CORRECT');
       setTimeout(domUpdates.yellCurrentSpin, 2000);
