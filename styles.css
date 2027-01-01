@@ -535,9 +535,8 @@ main {
 
 .home-screen {
   align-items: center;
-  background: url(./pics/home-background.jpg);
-  background-position: center;
-  background-size: cover;
+  background: linear-gradient(transparent 62%, #08080c 90%),
+    url(./pics/title-screen.jpg) center -50px / auto 600px no-repeat #08080c;
   border-radius: 15px;
   display: flex;
   flex-direction: column;
@@ -545,13 +544,18 @@ main {
   justify-content: space-around;
   left: 0;
   margin: 0 auto;
-  padding-bottom: 20px;
-  padding-top: 330px;
+  padding-bottom: 14px;
+  padding-top: 415px;
   position: absolute;
   right: 0;
   top: 50px;
-  width: 900px;
+  width: min(900px, 100%);
   z-index: 4;
+}
+
+.name-inputs {
+  display: flex;
+  gap: 16px;
 }
 
 .name-input {
