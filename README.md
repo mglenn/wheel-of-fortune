@@ -2,6 +2,8 @@
 
 A browser version of Wheel of Fortune for one to three players. Spin the wheel, guess letters and solve the puzzle. After four rounds, the player with the most money goes on to the bonus round.
 
+**[Play it now at wheel.mglenn.com](https://wheel.mglenn.com)**
+
 This is a fork of [the original game](https://github.com/b3an5/wheel-of-fortune) by Theo Bean and Jamie Rushford, restyled after the TV show, with a new bonus round.
 
 ![The puzzle board partway through a round, with three players](pics/board.jpg)
