@@ -1,7 +1,7 @@
 const chai = require('chai');
 const expect = chai.expect;
 const layoutPuzzle = require('../js/puzzleLayout.js');
-const data = require('../js/data.js');
+const fs = require('fs');
 
 function getRows(answer) {
   let squares = layoutPuzzle(answer).join('');
@@ -38,13 +38,14 @@ describe('Puzzle layout', () => {
   });
 
   it('should fit every puzzle without using the missing corners', () => {
-    Object.keys(data.puzzles).forEach(key => {
-      data.puzzles[key].puzzle_bank.forEach(puzzle => {
-        let squares = layoutPuzzle(puzzle.correct_answer);
+    fs.readdirSync(`${__dirname}/../puzzles`).forEach(file => {
+      require(`../puzzles/${file}`).puzzles.forEach(answer => {
+        let squares = layoutPuzzle(answer);
         expect(squares).to.have.lengthOf(56);
         expect([0, 13, 42, 55].map(i => squares[i]).join('')).to.equal('    ');
-        expect(squares.join('').trim().split(/\s+/)).to.deep.equal(
-          puzzle.correct_answer.trim().split(/\s+/));
+        let rows = [0, 14, 28, 42].map(i => squares.slice(i, i + 14).join(''));
+        expect(rows.join(' ').trim().split(/\s+/)).to.deep.equal(
+          answer.split(' '));
       });
     });
   });

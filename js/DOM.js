@@ -21,6 +21,11 @@ const domUpdates = {
     $('.player1-name').focus();
   },
 
+  showLoadingProblem() {
+    $('.name-note').text('The puzzles didn\'t load. Refresh to try again').
+      addClass('name-needed');
+  },
+
   clearInputs() {
     $('.player1-name').val('');
     $('.player2-name').val('');
@@ -133,6 +138,11 @@ const domUpdates = {
       $(box).text('');
       $(box).parent().removeClass('lit');
     })
+  },
+
+  // Stops the next move from being made while letters are still appearing
+  lockControls(isLocked) {
+    $('.keyboard-section, .turn-buttons').prop('inert', isLocked);
   },
 
   disableGuessedLetter(event) {

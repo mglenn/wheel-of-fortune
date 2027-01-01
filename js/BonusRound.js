@@ -1,6 +1,7 @@
 import data from './data.js';
 import domUpdates from './DOM.js';
 import Puzzle from './Puzzle.js';
+import { pickPuzzle } from './puzzleBank.js';
 import Wheel from './Wheel.js';
 import Round from './Round.js';
 
@@ -37,7 +38,7 @@ class BonusRound extends Round {
   generateBonusPuzzle(lastPuzzle) {
     let puzzles = this.puzzleBank.filter(puzzle =>
       puzzle !== lastPuzzle.currentPuzzle);
-    return new Puzzle(puzzles[Math.floor(Math.random() * puzzles.length)]);
+    return new Puzzle(pickPuzzle(puzzles));
   }
 
   countPicksLeft() {

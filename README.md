@@ -83,10 +83,27 @@ The game is plain JavaScript with jQuery, and there is no build step. Start the 
 
 | To change | Edit |
 | --- | --- |
-| Puzzles, wheel amounts and bonus prizes | `js/data.js` |
+| Puzzles | The files in `puzzles/` |
+| Wheel amounts and bonus prizes | `js/data.js` |
 | Letters given and picked in the bonus round | `js/BonusRound.js` |
 | Bonus round time limit | `BONUS_SOLVE_SECONDS` in `js/index.js` |
 | Colours and layout | `styles.css` |
+
+### Adding puzzles
+
+Each file in `puzzles/` is one category, with a plain list of answers:
+
+```json
+{
+  "category": "Phrase",
+  "puzzles": [
+    "Piece Of Cake",
+    "Happy As A Clam"
+  ]
+}
+```
+
+Answers can be one to four words long, using letters, spaces, hyphens, apostrophes and `&`. The game counts the words and letters itself, and uses the number of words to decide which round an answer belongs in. To add a category, create a new file and add its name to `CATEGORY_FILES` in `js/puzzleBank.js`.
 
 ### Trying out the bonus round
 
@@ -104,6 +121,12 @@ The tests are in `test/`, but `npm test` doesn't work at the moment. The tests l
 - [Jamie Rushford](https://github.com/jarushford)
 
 They built it as a [Turing School project](http://frontend.turing.io/projects/wheel-of-fortune.html), and their version is [still online](https://b3an5.github.io/wheel-of-fortune/). See also their [notes on working as a pair](https://gist.github.com/jarushford/fa3d748f09c5e7d82bd9ec605d16f533), the [inspiration for the buttons](https://dribbble.com/shots/4658149-Turn-me-on) and their [original wireframe](pics/wireframe.jpg).
+
+### Puzzles
+
+Most of the "Around The House" puzzles in `puzzles/around-the-house.json` are adapted from [Wheel_of_Fortune_Questions](https://www.openml.org/d/46256) on OpenML, uploaded by darrylljk and [first published on Kaggle](https://www.kaggle.com/datasets/darrylljk/wheel-of-fortune-answers). It is shared under a [Creative Commons Attribution-NonCommercial-ShareAlike licence](https://creativecommons.org/licenses/by-nc-sa/4.0/) (the listing doesn't say which version), so that file is shared under the same terms and can't be used commercially.
+
+The dataset repeats the same answers under 50 categories. This game uses only "Around The House", with duplicates, misspellings, unsuitable answers and answers too long for the game removed, and it adds the original game's puzzles. The other categories come from the original game.
 
 ### Sounds
 

@@ -1,5 +1,6 @@
 import data from './data.js';
 import Puzzle from './Puzzle.js';
+import { pickPuzzle } from './puzzleBank.js';
 import Wheel from './Wheel.js';
 
 class Round {
@@ -9,8 +10,7 @@ class Round {
   }
 
   generatePuzzle() {
-    let randomIndex = Math.floor(Math.random() * this.puzzleBank.length);
-    return new Puzzle(this.puzzleBank[randomIndex]);
+    return new Puzzle(pickPuzzle(this.puzzleBank));
   }
 
   generateWheelValue() {

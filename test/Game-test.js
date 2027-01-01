@@ -33,8 +33,7 @@ describe('Game', () => {
     expect(game.round).to.equal(0);
     expect(game.bonusRound).to.equal(false);
     expect(game.players).to.deep.equal({});
-    expect(game.puzzleKeys).to.deep.equal(['one_word_answers',
-      'two_word_answers', 'three_word_answers', 'four_word_answers']);
+    expect(game.puzzles).to.deep.equal([]);
   });
 
   it('should be able to take in player names', () => {
@@ -93,8 +92,7 @@ describe('Game', () => {
     game.players = {'player1: Theo': 400, 'player2: Jamie': 500,
       'player3: Bartholimule': 700};
     global.round = 
-      new BonusRound(data.puzzles['four_word_answers'].puzzle_bank,
-        data.bonusWheel)
+      new BonusRound([])
     game.endGame();
     expect(global.domUpdates.displayBonusIntro).to.have.been.called(1);
     expect(global.domUpdates.displayBonusIntro).to.have.been.called.with(

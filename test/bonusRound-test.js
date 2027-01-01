@@ -7,7 +7,9 @@ global.Wheel = require('../js/Wheel.js');
 global.Round = require('../js/Round.js');
 const BonusRound = require('../js/BonusRound.js');
 
-const puzzleBank = global.data.puzzles['four_word_answers'].puzzle_bank;
+const { buildPuzzles } = require('../js/puzzleBank.js');
+const puzzleBank = buildPuzzles(require('../puzzles/phrase.json')).
+  filter(puzzle => puzzle.number_of_words === 4);
 
 describe('Bonus Round Class', () => {
 
@@ -59,14 +61,5 @@ describe('Bonus Round Class', () => {
     expect(bonusRound.canPick('A')).to.equal(false);
     expect(bonusRound.canPick('C')).to.equal(false);
     expect(bonusRound.canPick('D')).to.equal(true);
-  });
-
-  it('should have the right letter count for every puzzle', () => {
-    Object.keys(global.data.puzzles).forEach(key => {
-      global.data.puzzles[key].puzzle_bank.forEach(puzzle => {
-        expect(puzzle.correct_answer.match(/[a-z]/gi)).
-          to.have.lengthOf(puzzle.total_number_of_letters);
-      });
-    });
   });
 });

@@ -6,7 +6,8 @@ chai.use(spies);
 global.domUpdates = require('../js/DOM.js');
 chai.spy.on(global.domUpdates, ['populatePuzzleSquares',
   'revealCorrectLetters'], () => true);
-global.$ = () => ['A', 'r', 'm', 'c', 'h', 'a', 'i', 'r'];
+global.$ = item => item === '.letter-content' ? [...'Armchair'] :
+  { text: () => item };
 
 
 
@@ -53,9 +54,26 @@ describe('Puzzle', () => {
     expect(result).to.equal(false);
   });
 
-  it('should reveal the letter(s) on the board if correct', () => {
-    puzzle.countCorrectLetters('C');
-    expect(domUpdates.revealCorrectLetters).to.have.been.called(1);
+  it('should find the squares that hold a letter', () => {
+    expect(puzzle.countCorrectLetters('C')).to.deep.equal(['c']);
+    expect(puzzle.countCorrectLetters('K')).to.deep.equal([]);
+  });
+
+  it('should find several letters at once, from the right', () => {
+    expect(puzzle.countLetters(['I', 'K', 'C'])).to.deep.equal(['i', 'c']);
+    expect(puzzle.correctCount).to.equal(2);
+  });
+
+  it('should light up columns from the right, each from the top', () => {
+    let original = global.$;
+    let box = (letter, id) => ({ letter, id });
+    let board = Array(56).fill().map((_, i) => box(' ', i));
+    [15, 30, 43, 48].forEach(i => board[i] = box('A', i));
+    global.$ = item => item === '.letter-content' ? board :
+      { text: () => item.letter };
+    let squares = puzzle.countCorrectLetters('A');
+    global.$ = original;
+    expect(squares.map(square => square.id)).to.deep.equal([48, 30, 15, 43]);
   });
 
   it('should indicate how many correct letters there are', () => {

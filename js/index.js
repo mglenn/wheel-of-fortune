@@ -1,6 +1,8 @@
 import Game from './Game.js';
 import domUpdates from './DOM.js';
 import wheelClicks from './wheelClicks.js';
+import letterReveal from './letterReveal.js';
+import { loadPuzzles } from './puzzleBank.js';
 import { SPIN_DURATION } from './wheelMotion.js';
 
 let loseTurnSound = new Audio('./audio/Buzzer.mp3');
@@ -21,6 +23,7 @@ let effects = [loseTurnSound, incorrectSound, letterSound, solveSound,
 bonusWinSound.volume = 0.35;
 
 let game = new Game();
+let puzzlesLoading = loadPuzzles();
 let round;
 let puzzle;
 let wheel;
@@ -29,13 +32,18 @@ let solveTimer;
 
 const BONUS_SOLVE_SECONDS = 15;
 
+// Milliseconds between each letter that lights up. The first is timed from the
+// show. The bonus round has more letters to get through.
+const LETTER_GAP = 1000;
+const BONUS_LETTER_GAP = 500;
+
 // Adding ?mode=test to the address shows the bonus round shortcut
 const IS_TEST_MODE =
   new URLSearchParams(window.location.search).get('mode') === 'test';
 
-$('.start-button').on('click', init);
+$('.start-button').on('click', () => whenLoaded(init));
 $('.bonus-shortcut').prop('hidden', !IS_TEST_MODE).
-  on('click', bonusShortcutHandler);
+  on('click', () => whenLoaded(bonusShortcutHandler));
 $('.quit').on('click', quitHandler);
 $('.spin-button').on('click', game.setUpWheel);
 $('.solve-button').on('click', domUpdates.displaySolvePopup);
@@ -53,6 +61,14 @@ $('.effects-button').on('click', () => muteHandler('effects', effects));
 $('.turn-buttons').on('click', () => {
   theme.volume = 0.7;
 });
+
+// The puzzles are usually ready long before anyone presses a button
+function whenLoaded(action) {
+  puzzlesLoading.then(puzzles => {
+    game.puzzles = puzzles;
+    action();
+  }, domUpdates.showLoadingProblem);
+}
 
 // Starts from the beginning even if the sound is still playing
 function playEffect(sound) {
@@ -119,8 +135,27 @@ function setUpRound() {
 
 function quitHandler() {
   clearInterval(solveTimer);
+  letterReveal.stop();
+  domUpdates.lockControls(false);
   domUpdates.resetOnQuit();
   game.quitGame();
+}
+
+// Lights up each letter with a ding, then carries on with the game
+function showLetters(squares, onDone) {
+  domUpdates.lockControls(true);
+  letterReveal.start({
+    squares,
+    gap: game.bonusRound ? BONUS_LETTER_GAP : LETTER_GAP,
+    onLetter: square => {
+      domUpdates.revealCorrectLetters(square);
+      playEffect(letterSound);
+    },
+    onDone: () => {
+      domUpdates.lockControls(false);
+      onDone();
+    }
+  });
 }
 
 function checkIfPuzzleSolved() {
@@ -162,9 +197,17 @@ function startBonusHandler() {
 
 // Shows R, S, T, L, N and E, then lets the player pick their own letters
 function giveBonusLetters() {
-  let isFound = puzzle.revealLetters(round.givenLetters);
-  playEffect(isFound ? letterSound : incorrectSound);
-  displayBonusPicks();
+  showBonusLetters(round.givenLetters, displayBonusPicks);
+}
+
+function showBonusLetters(letters, onDone) {
+  let squares = puzzle.countLetters(letters);
+  if (squares.length) {
+    showLetters(squares, onDone);
+  } else {
+    playEffect(incorrectSound);
+    onDone();
+  }
 }
 
 function displayBonusPicks() {
@@ -196,13 +239,13 @@ function pickBonusLetter(letter) {
 }
 
 function revealBonusPicks() {
-  let isFound = puzzle.revealLetters(round.pickedLetters);
-  playEffect(isFound ? letterSound : incorrectSound);
-  if (puzzle.completed) {
-    checkIfPuzzleSolved();
-  } else {
-    afterBonusPause(startBonusSolve, 1000);
-  }
+  showBonusLetters(round.pickedLetters, () => {
+    if (puzzle.completed) {
+      checkIfPuzzleSolved();
+    } else {
+      afterBonusPause(startBonusSolve, 500);
+    }
+  });
 }
 
 // When the time runs out, whatever has been typed counts as the guess
@@ -330,10 +373,9 @@ function vowelGuessHandler(currentGuess, currentTurn, e) {
 
 function guessActiveVowel(currentGuess, currentTurn, e) {
   let isGuessCorrect = puzzle.checkGuess(currentGuess);
-  puzzle.checkIfVowelAvailable(currentGuess, currentTurn, e);
+  let squares = puzzle.checkIfVowelAvailable(currentGuess, currentTurn, e);
   if (isGuessCorrect) {
-    checkIfPuzzleSolved();
-    playEffect(letterSound);
+    showLetters(squares, checkIfPuzzleSolved);
   } else {
     wrongLetterHandler();
   }
@@ -344,10 +386,12 @@ function consonantGuessHandler(currentGuess, currentTurn, e) {
     return;
   }
   if (puzzle.checkGuess(currentGuess)) {
-    puzzle.countCorrectLetters(currentGuess);
-    currentTurn.guessCorrectLetter(puzzle.numberCorrect, wheel.currentValue);
-    checkIfPuzzleSolved();
-    playEffect(letterSound);
+    let squares = puzzle.countCorrectLetters(currentGuess);
+    domUpdates.disableKeyboard();
+    showLetters(squares, () => {
+      currentTurn.guessCorrectLetter(squares.length, wheel.currentValue);
+      checkIfPuzzleSolved();
+    });
   } else {
     wrongLetterHandler();
   }

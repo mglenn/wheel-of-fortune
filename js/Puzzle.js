@@ -1,6 +1,22 @@
 import domUpdates from './DOM.js';
 import layoutPuzzle from './puzzleLayout.js';
 
+const BOARD_COLUMNS = 14;
+
+// So that spaces, hyphens and "&" or "and" don't matter in a guess
+function simplify(text) {
+  return text.toLowerCase().replace(/&/g, 'and').replace(/[^a-z]/g, '');
+}
+
+// The board's squares in the order the show lights them up: one column at a
+// time from the right, and from top to bottom within a column
+function getSquares() {
+  return Array.from($('.letter-content')).
+    map((box, i) => ({ box, column: i % BOARD_COLUMNS, i })).
+    sort((a, b) => b.column - a.column || a.i - b.i).
+    map(square => square.box);
+}
+
 class Puzzle {
   constructor(currentPuzzle) {
     this.currentPuzzle = currentPuzzle;
@@ -15,11 +31,11 @@ class Puzzle {
     domUpdates.populatePuzzleSquares(puzzleArray);
   }
 
-  // Shows several letters at once and says whether any were in the puzzle
-  revealLetters(letters) {
-    let countBefore = this.correctCount;
-    letters.forEach(letter => this.countCorrectLetters(letter));
-    return this.correctCount > countBefore;
+  // Counts several letters at once and returns their squares
+  countLetters(letters) {
+    let found = letters.map(letter => this.countCorrectLetters(letter));
+    return getSquares().
+      filter(box => found.some(boxes => boxes.includes(box)));
   }
 
   checkIfConsonantEnabled(e) {
@@ -44,22 +60,19 @@ class Puzzle {
     if ($(e.target).hasClass('active-vowel')) {
       player.buyVowel();
       domUpdates.disableGuessedVowel(e);
-      this.countCorrectLetters(vowel);
+      return this.countCorrectLetters(vowel);
     }
+    return [];
   }
 
+  // Returns the squares that hold the letter, ready to be shown
   countCorrectLetters(guess) {
-    let numLetters = 0;
-    let letterBoxArray = Array.from($('.letter-content'));
-    letterBoxArray.forEach(box => {
-      if ($(box).text().toUpperCase() === guess) {
-        numLetters++;
-        this.correctCount++;
-        domUpdates.revealCorrectLetters(box);
-      }
-    });
-    this.numberCorrect = numLetters;
+    let boxes = getSquares().
+      filter(box => $(box).text().toUpperCase() === guess);
+    this.correctCount += boxes.length;
+    this.numberCorrect = boxes.length;
     this.checkCompletion();
+    return boxes;
   }
 
   checkCompletion() {
@@ -69,7 +82,7 @@ class Puzzle {
   }
 
   isAnswer(guess) {
-    return guess === this.currentPuzzle.correct_answer.toLowerCase();
+    return simplify(guess) === simplify(this.currentPuzzle.correct_answer);
   }
 
   solvePuzzle(guess) {
