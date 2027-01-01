@@ -6,17 +6,41 @@ This is a fork of [the original game](https://github.com/b3an5/wheel-of-fortune)
 
 ![The puzzle board partway through a round, with three players](pics/board.jpg)
 
-## Getting started
+## Running it locally
 
-There's nothing to install or build, but the game has to be opened through a local web server. Browsers won't load its JavaScript files if you open `index.html` directly.
+The whole game runs in your browser, and there is nothing to build. It does need a small web server on your computer to hand the files to the browser. If you double-click `index.html` instead, the start page appears but the buttons do nothing, because browsers block JavaScript modules on pages opened straight from a folder.
+
+**1. Get the code**
 
 ```bash
 git clone https://github.com/mglenn/wheel-of-fortune.git
 cd wheel-of-fortune
+```
+
+**2. Start a server in that folder**
+
+Use whichever of these you already have. You only need one.
+
+With [Python 3](https://www.python.org):
+
+```bash
 python3 -m http.server 8080
 ```
 
-Then open <http://localhost:8080>. Any web server will do. If you have [Node.js](https://nodejs.org) instead of Python, run `npm install` and then `npm start`.
+With [Node.js](https://nodejs.org):
+
+```bash
+npm install
+npm start
+```
+
+On Windows, the Python command may be `py` instead of `python3`.
+
+**3. Play**
+
+Open <http://localhost:8080> in your browser. Leave the terminal window open while you play, and press `Ctrl+C` in it to stop the server when you're done.
+
+If you're told that port 8080 is already in use, pick another number, such as `python3 -m http.server 8090` or `npm start -- -p 8090`, and use that number in the address too.
 
 ## How to play
 
@@ -53,7 +77,7 @@ The buttons in the top right corner mute the music and the sound effects separat
 
 ## Making changes
 
-The game is plain JavaScript with jQuery, and there is no build step. Refresh the page to see a change.
+The game is plain JavaScript with jQuery, and there is no build step. Start the game [locally](#running-it-locally) and refresh the page to see a change. If you still see the old version, the browser has kept a copy, so do a hard refresh (`Cmd+Shift+R` on a Mac, `Ctrl+Shift+R` on Windows).
 
 | To change | Edit |
 | --- | --- |
