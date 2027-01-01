@@ -1,35 +1,84 @@
 # Wheel of !Fortune
 
-This project is a web-based Wheel of Fortune game designed for one to three players where players try to guess letters in a randomly generated puzzle while spinning a wheel to determine the point value for each letter. There are four rounds and an additional bonus round for the player with the highest score after the first four rounds. The main objective of this project was to design a game implementing OOP patterns with classes and methods following SRP. Additionally we wanted to create an intuitive and engaging UI/UX.
+A browser version of Wheel of Fortune for one to three players. Spin the wheel, guess letters and solve the puzzle. After four rounds, the player with the most money goes on to the bonus round.
 
-## To View Live:
+This is a fork of [the original game](https://github.com/b3an5/wheel-of-fortune) by Theo Bean and Jamie Rushford, restyled after the TV show, with a new bonus round.
 
-Either visit [this page](https://b3an5.github.io/wheel-of-fortune/) to see the live site
+![The puzzle board partway through a round, with three players](pics/board.jpg)
 
-### or
+## Getting started
 
-Run `git clone https://github.com/b3an5/wheel-of-fortune.git` in your terminal to copy locally
+There's nothing to install or build, but the game has to be opened through a local web server. Browsers won't load its JavaScript files if you open `index.html` directly.
 
+```bash
+git clone https://github.com/mglenn/wheel-of-fortune.git
+cd wheel-of-fortune
+python3 -m http.server 8080
+```
 
-![alt text](pics/game-pic.png)
+Then open <http://localhost:8080>. Any web server will do. If you have [Node.js](https://nodejs.org) instead of Python, run `npm install` and then `npm start`.
 
-![alt text](pics/wheel-spin.gif)
+## How to play
 
-### Original Wireframe
+Enter one, two or three names and press **Start**. Blank names are left out of the game.
 
-![alt text](pics/wireframe.jpg)
+On your turn, you can:
 
-#### And some button inspiration [here](https://dribbble.com/shots/4658149-Turn-me-on)
+- **Spin:** click the wheel to spin it, then pick a consonant. You win the amount on the wheel for each time the letter appears.
+- **Vowel:** buy a vowel for $100 from the money you've won this round. It costs the same whether or not the vowel is in the puzzle.
+- **Solve:** type the whole answer.
 
-### Authors
+Your turn continues until you guess wrong or land on **Lose a Turn** or **Bankrupt**. Bankrupt also takes the money you've won this round, but not the money in your bank.
 
-- Theo Bean
-  - https://github.com/b3an5
-- Jamie Rushford
-  - https://github.com/jarushford
-- Link to [pair DTR](https://gist.github.com/jarushford/fa3d748f09c5e7d82bd9ec605d16f533)
-- Link to [original project spec](http://frontend.turing.io/projects/wheel-of-fortune.html)
+Whoever solves the puzzle banks their money from that round. Everyone else's goes back to $0. The answers get longer as the game goes on, from one word in round 1 to four words in round 4.
 
-## Sound credits
+![The wheel, tilted back with pegs around the rim and a marker at the front](pics/wheel.jpg)
+
+### Bonus round
+
+1. Spin the America's Game wheel to choose one of 24 prize envelopes, worth $40,000 to $100,000. The prize stays secret for now.
+2. R, S, T, L, N and E are filled in for you.
+3. Pick three more consonants and one vowel.
+4. You have 15 seconds to solve the puzzle, with as many guesses as you like.
+
+Win or lose, the envelope is opened at the end to show the prize.
+
+![The bonus wheel, which spells out America's Game, Spin and Win](pics/bonus-wheel.jpg)
+
+![Solving the bonus puzzle against the clock](pics/bonus-round.jpg)
+
+### Sound
+
+The buttons in the top right corner mute the music and the sound effects separately.
+
+## Making changes
+
+The game is plain JavaScript with jQuery, and there is no build step. Refresh the page to see a change.
+
+| To change | Edit |
+| --- | --- |
+| Puzzles, wheel amounts and bonus prizes | `js/data.js` |
+| Letters given and picked in the bonus round | `js/BonusRound.js` |
+| Bonus round time limit | `BONUS_SOLVE_SECONDS` in `js/index.js` |
+| Colours and layout | `styles.css` |
+
+### Trying out the bonus round
+
+Add `?mode=test` to the address, as in <http://localhost:8080/?mode=test>, to show a **Bonus Round** button on the start page. It skips the first four rounds.
+
+### Tests
+
+The tests are in `test/`, but `npm test` doesn't work at the moment. The tests load the game's files with `require`, which the files no longer support. After `npm install`, `npx eslint js` checks the code style.
+
+## Credits
+
+### Original game
+
+- [Theo Bean](https://github.com/b3an5)
+- [Jamie Rushford](https://github.com/jarushford)
+
+They built it as a [Turing School project](http://frontend.turing.io/projects/wheel-of-fortune.html), and their version is [still online](https://b3an5.github.io/wheel-of-fortune/). See also their [notes on working as a pair](https://gist.github.com/jarushford/fa3d748f09c5e7d82bd9ec605d16f533), the [inspiration for the buttons](https://dribbble.com/shots/4658149-Turn-me-on) and their [original wireframe](pics/wireframe.jpg).
+
+### Sounds
 
 Some sound effects are from [All Wheel of Fortune Sound Effects](https://www.youtube.com/watch?v=5YECHrV_W3I) by Played N Faved, used under the [Creative Commons Attribution licence](https://creativecommons.org/licenses/by/3.0/). They were split into separate files, and some were shortened or made louder.
