@@ -46,6 +46,20 @@ function mixClicks(pegTimes) {
 
 const wheelClicks = {
 
+  // Browsers only let sound start after a click or key press on the page. This
+  // has to be called during one, so that a phone can spin the wheel later.
+  unlock() {
+    if (!context) {
+      context = new AudioContext();
+      output = context.createGain();
+      output.connect(context.destination);
+      this.muted = isMuted;
+    }
+    if (context.state !== 'running') {
+      context.resume();
+    }
+  },
+
   get muted() {
     return isMuted;
   },
@@ -63,12 +77,7 @@ const wheelClicks = {
     if (!clicks) {
       return;
     }
-    if (!context) {
-      context = new AudioContext();
-      output = context.createGain();
-      output.connect(context.destination);
-      this.muted = isMuted;
-    }
+    this.unlock();
     let source = context.createBufferSource();
     source.buffer = mixClicks(pegTimes);
     source.connect(output);

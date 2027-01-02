@@ -87,6 +87,16 @@ $('.effects-button').on('click', () => muteHandler('effects', effects));
 $('.turn-buttons').on('click', () => {
   theme.volume = 0.7;
 });
+// Safari may block a sound that hasn't been loaded or played during a click,
+// and in a shared game nobody clicks on this page. This runs before the click
+// is handled, so nothing is playing yet.
+document.addEventListener('click', () => {
+  music.concat(effects).filter(sound => sound !== wheelClicks).
+    forEach(sound => sound.load());
+}, { capture: true, once: true });
+['click', 'keydown'].forEach(name => {
+  document.addEventListener(name, () => wheelClicks.unlock(), true);
+});
 $('.shared-button').on('click', openLobbyHandler);
 $('.lobby-back').on('click', closeLobbyHandler);
 $('.shared-start').on('click', () => whenLoaded(startSharedGame));
