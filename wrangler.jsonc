@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "wheel-of-fortune",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // The game's own files. .assetsignore lists which ones are published.
+  "assets": { "directory": "." },
+  // One room for each shared game
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }],
+  "workers_dev": true
+}

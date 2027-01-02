@@ -127,6 +127,13 @@
           <button class="solve-button top-buttons">SOLVE</button>
           <button class="vowel-button top-buttons">VOWEL</button>
         </div>
+        <div class="turn-banner" role="status">
+          <div>
+            <p class="turn-heading"></p>
+            <p class="turn-note"></p>
+          </div>
+          <button class="skip-button" type="button" hidden>SKIP TURN</button>
+        </div>
         <div class="bonus-banner">
           <h2 class="bonus-round-header">Bonus Round</h2>
           <p class="bonus-instructions">Spin to choose a prize envelope</p>
@@ -205,7 +212,19 @@
     <button class="new-game">NEW GAME</button>
   </div>
   <div class="popup-cover"></div>
+  <div class="code-badge">
+    <p>Game code <strong class="game-code"></strong></p>
+    <p class="join-address"></p>
+  </div>
   <div class="mute-buttons">
+    <button class="mute-button controls-button" type="button" aria-label="Hide turn controls" aria-pressed="false" title="Hide turn controls">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" />
+        <path class="when-muted slash-edge" d="M3 3l18 18" />
+        <path class="when-muted" d="M3 3l18 18" />
+      </svg>
+    </button>
     <button class="mute-button music-button" type="button" aria-label="Mute music" aria-pressed="false" title="Mute music">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M9 17.5V5.5l10-2v12M9 9l10-2" />
@@ -232,7 +251,32 @@
     <p class="name-note" role="status">Leave a name blank to play with fewer people</p>
     <div class="start-buttons">
       <button class="start-button">START</button>
+      <button class="shared-button" type="button">PLAY WITH PHONES</button>
+      <a class="join-button" href="join">JOIN A GAME</a>
       <button class="bonus-shortcut" type="button" hidden>BONUS ROUND</button>
+    </div>
+    <div class="lobby">
+      <div class="lobby-join">
+        <p class="lobby-label">Scan to join</p>
+        <div class="lobby-qr"></div>
+        <p class="lobby-label">or go to <span class="join-address"></span></p>
+      </div>
+      <div class="lobby-details">
+        <p class="lobby-label">Game code</p>
+        <p class="lobby-code game-code"></p>
+        <ol class="lobby-players">
+          <li class="lobby-player player-red" data-seat="1"><span class="lobby-player-name"></span><button class="lobby-remove" type="button" aria-label="Remove player 1" title="Remove">&times;</button></li>
+          <li class="lobby-player player-yellow" data-seat="2"><span class="lobby-player-name"></span><button class="lobby-remove" type="button" aria-label="Remove player 2" title="Remove">&times;</button></li>
+          <li class="lobby-player player-blue" data-seat="3"><span class="lobby-player-name"></span><button class="lobby-remove" type="button" aria-label="Remove player 3" title="Remove">&times;</button></li>
+        </ol>
+        <p class="lobby-note name-note" role="status"></p>
+        <label class="lobby-option"><input class="hide-controls" type="checkbox" checked> Hide the turn controls on this screen</label>
+        <div class="start-buttons">
+          <button class="lobby-back" type="button">BACK</button>
+          <button class="shared-start start-button" type="button" disabled>START</button>
+          <button class="lobby-bonus-shortcut bonus-shortcut" type="button" hidden>BONUS ROUND</button>
+        </div>
+      </div>
     </div>
   </div>
 </body>

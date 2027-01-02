@@ -301,6 +301,45 @@ const domUpdates = {
     $('.popup-cover').css('display', 'none');
   },
 
+  displayLobby(isShown) {
+    $('.home-screen').toggleClass('in-lobby', isShown);
+  },
+
+  showSharedProblem() {
+    $('.name-note').text('Shared games can\'t be reached. Try again shortly').
+      addClass('name-needed');
+  },
+
+  displayShared(isShared) {
+    $('body').toggleClass('shared-game', isShared);
+    $('.player').removeClass('phone-away');
+  },
+
+  displayAwayPhones(phones) {
+    [1, 2, 3].forEach(seat => {
+      let phone = phones.find(each => each.seat === seat);
+      $(`.player${seat}-box`).
+        toggleClass('phone-away', !phone || !phone.isConnected);
+    });
+  },
+
+  displayTurnBanner(heading, text, canSkip) {
+    $('.turn-heading').text(heading);
+    $('.turn-note').text(text);
+    $('.skip-button').prop('hidden', !canSkip);
+  },
+
+  displayControls(isShown) {
+    let label = isShown ? 'Hide turn controls' : 'Show turn controls';
+    $('body').toggleClass('controls-hidden', !isShown);
+    $('.solve-input').prop('readonly', !isShown);
+    $('.controls-button').attr({
+      'aria-label': label,
+      'aria-pressed': !isShown,
+      title: label
+    });
+  },
+
   resetOnQuit() {
     $('.vowel-error').css('display', 'none');
     $('.solve-popup').css('display', 'none');
