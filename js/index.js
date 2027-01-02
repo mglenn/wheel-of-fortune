@@ -546,6 +546,7 @@ function describeGame() {
     spinValue: stage === 'letter' ? wheel.currentValue : null,
     vowelPrice: VOWEL_PRICE,
     openLetters: getOpenLetters(),
+    usedLetters: getUsedLetters(),
     activeSeat: getActivePlayer().seat,
     players: game.players.map(({ seat, name, wallet, bankAcct }) =>
       ({ seat, name, wallet, bankAcct })),
@@ -557,6 +558,14 @@ function getOpenLetters() {
   return Array.from($('.keyboard-letters')).
     filter(key => game.bonusRound ? round.canPick($(key).text()) :
       !$(key).is('.disabled, .vowel-disabled')).
+    map(key => $(key).text());
+}
+
+function getUsedLetters() {
+  if (game.bonusRound) {
+    return [...round.givenLetters, ...round.pickedLetters];
+  }
+  return Array.from($('.keyboard-letters.disabled, .vowel-disabled')).
     map(key => $(key).text());
 }
 

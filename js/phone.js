@@ -1,8 +1,10 @@
 import connectToRoom from './roomConnection.js';
 
 const STORAGE_KEY = 'phone-seat';
+const USED_LETTERS_KEY = 'hide-used-letters';
 const VOWELS = ['A', 'E', 'I', 'O', 'U'];
 const LETTERS = Array.from('BCDFGHJKLMNPQRSTVWXYZAEIOU');
+const ALPHABET = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
 const LAST_SECONDS = 3;
 
 // The other tab is still using the seat, so it stays saved
@@ -32,6 +34,7 @@ let mySeat;
 let update;
 let isWaiting = false;
 let isBuyingVowel = false;
+let areUsedLettersHidden = loadChoice();
 let lastGuessCount = 0;
 let wakeLock;
 
@@ -49,6 +52,22 @@ function saveSeat(seat) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(seat));
   } catch (error) {
     // Nothing else depends on this
+  }
+}
+
+function loadChoice() {
+  try {
+    return localStorage.getItem(USED_LETTERS_KEY) === 'true';
+  } catch (error) {
+    return false;
+  }
+}
+
+function saveChoice() {
+  try {
+    localStorage.setItem(USED_LETTERS_KEY, areUsedLettersHidden);
+  } catch (error) {
+    // It goes back to showing them after a refresh
   }
 }
 
@@ -292,6 +311,20 @@ function renderKeys({ stage, openLetters }) {
   $('.vowel-back').hidden = !isBuyingVowel;
 }
 
+// The laptop's own letters may be hidden, so every phone can show them
+function renderUsedLetters({ usedLetters = [] }) {
+  $('.used-button').textContent =
+    `${areUsedLettersHidden ? 'Show' : 'Hide'} used letters`;
+  $('.used-button').setAttribute('aria-expanded', !areUsedLettersHidden);
+  $('.used-letters').hidden = areUsedLettersHidden;
+  $('.used-letters').replaceChildren(...ALPHABET.map(letter => {
+    let isUsed = usedLetters.includes(letter);
+    let item = makeElement('li', isUsed ? 'is-used' : '', letter);
+    item.setAttribute('aria-hidden', !isUsed);
+    return item;
+  }));
+}
+
 function renderTimer({ secondsLeft }) {
   let isTimed = secondsLeft !== null;
   $('.timer').hidden = !isTimed;
@@ -310,6 +343,7 @@ function render() {
   showConnection(isHostConnected ? '' :
     'The big screen is disconnected. Waiting for it to come back');
   document.body.classList.toggle('my-turn', isMyTurn);
+  $('.used').hidden = !isPlaying || state.stage === 'over';
   renderPlayers(isPlaying ? state.players : players, state);
   if (!isPlaying) {
     return renderLobby();
@@ -318,6 +352,7 @@ function render() {
     return renderResult(state);
   }
   renderTurn(state);
+  renderUsedLetters(state);
   if (isMyTurn) {
     renderChoices(state);
     renderKeys(state);
@@ -355,6 +390,10 @@ $('.game').addEventListener('click', ({ target }) => {
     });
   } else if (button.matches('.vowel-choice, .vowel-back')) {
     isBuyingVowel = button.matches('.vowel-choice');
+    render();
+  } else if (button.matches('.used-button')) {
+    areUsedLettersHidden = !areUsedLettersHidden;
+    saveChoice();
     render();
   }
 });

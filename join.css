@@ -38,7 +38,7 @@ input {
 .title {
   color: #eeb32e;
   font-family: 'Fortune';
-  font-size: 2rem;
+  font-size: min(2rem, 8.2vw);
   font-weight: normal;
   line-height: 1;
   margin: 4px 0 14px;
@@ -257,6 +257,47 @@ button:disabled {
 .key:disabled {
   background: #2a3263;
   color: #6f79ab;
+}
+
+.used {
+  margin: -8px 0 20px;
+}
+
+.used-button {
+  background: none;
+  border: none;
+  color: #c6d0ff;
+  cursor: pointer;
+  display: block;
+  font-size: 1rem;
+  margin: 0 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.used-letters {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(13, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.used-letters li {
+  background: rgba(8, 12, 50, 0.45);
+  border-radius: 5px;
+  color: #8f9ad6;
+  font-size: 1.05rem;
+  line-height: 30px;
+  text-align: center;
+}
+
+.used-letters .is-used {
+  background: #ffd75e;
+  color: #14142a;
 }
 
 .answer-input {

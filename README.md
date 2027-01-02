@@ -91,7 +91,7 @@ One screen can show the game while each player uses their own phone.
 2. On each phone, scan the QR code, or open the address shown and enter the code. Then enter a name. Up to three people can join, and only before the game starts.
 3. Press **Start** on the laptop.
 
-On your turn, your phone lets you spin, pick letters, buy a vowel or type the answer. Everyone else's shows whose turn it is.
+On your turn, your phone lets you spin, pick letters, buy a vowel or type the answer. Everyone else's shows whose turn it is. Every phone also marks the letters used so far in gold, with a button to hide them.
 
 The laptop hides its own turn controls, and the game code stays in the top left corner. To keep the controls, untick the box before you start, or use the keyboard button in the top right at any time.
 
