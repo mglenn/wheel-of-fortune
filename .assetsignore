@@ -1,0 +1,15 @@
+# Only the files that the game needs are published
+/*
+!/index.html
+!/join.html
+!/styles.css
+!/join.css
+!/jquery.min.js
+!/favicon.png
+!/favicon.svg
+!/apple-touch-icon.png
+!/js
+!/puzzles
+!/audio
+!/pics
+!/fortune-wheel-font

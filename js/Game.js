@@ -14,8 +14,8 @@ class Game {
     this.winner = null;
   }
 
-  getPlayers() {
-    this.players = domUpdates.getPlayerNames();
+  getPlayers(players = domUpdates.getPlayerNames()) {
+    this.players = players;
     if (!this.players.length) {
       domUpdates.showNameNeeded();
       return false;

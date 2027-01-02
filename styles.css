@@ -67,6 +67,10 @@ h2 {
 .top-buttons,
 .start-button,
 .bonus-shortcut,
+.shared-button,
+.join-button,
+.lobby-back,
+.skip-button,
 .solve-popup button,
 .start-bonus-round,
 .new-game {
@@ -91,6 +95,10 @@ h2 {
 .top-buttons:hover,
 .start-button:hover,
 .bonus-shortcut:hover,
+.shared-button:hover,
+.join-button:hover,
+.lobby-back:hover,
+.skip-button:hover,
 .solve-popup button:hover,
 .start-bonus-round:hover,
 .new-game:hover {
@@ -950,4 +958,289 @@ main {
 .bonus-round .player-bank {
   font-size: 1.5rem;
   margin-top: 8px;
+}
+
+/* Shared games, where the players use their phones */
+.shared-button {
+  width: 240px;
+}
+
+.join-button {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+  width: 180px;
+}
+
+.shared-button,
+.join-button,
+.lobby-back {
+  background: linear-gradient(#5b7cf0, #2b3fb4);
+  border-color: #1f2d86;
+}
+
+.start-button:disabled {
+  cursor: default;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.lobby {
+  color: white;
+  display: none;
+  gap: 48px;
+  justify-content: center;
+  width: 100%;
+}
+
+.in-lobby {
+  background: #08080c;
+  border: 4px solid #d9a94a;
+  justify-content: center;
+  padding: 24px;
+}
+
+.in-lobby .lobby {
+  display: flex;
+}
+
+.in-lobby > :not(.lobby) {
+  display: none;
+}
+
+.lobby-join,
+.lobby-details {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lobby-details {
+  gap: 12px;
+  width: 430px;
+}
+
+.lobby-label {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.lobby-label .join-address {
+  color: #ffd75e;
+  text-transform: none;
+}
+
+.lobby-qr {
+  background: white;
+  border-radius: 12px;
+  height: 300px;
+  margin: 14px 0;
+  overflow: hidden;
+  width: 300px;
+}
+
+.lobby-qr svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.lobby-code {
+  color: #ffd75e;
+  font-size: 5rem;
+  letter-spacing: 14px;
+  line-height: 1;
+  margin: 0;
+  padding-left: 14px;
+}
+
+.lobby-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.lobby-player {
+  align-items: center;
+  border: 3px dashed #55555f;
+  border-radius: 7px;
+  color: #a9a9b6;
+  display: flex;
+  font-size: 1.2rem;
+  height: 48px;
+  justify-content: space-between;
+  padding: 0 8px 0 14px;
+}
+
+.lobby-player.joined {
+  background: linear-gradient(90deg, var(--player-tint), #050507);
+  border: 3px solid var(--player);
+  color: white;
+}
+
+.lobby-player.phone-away .lobby-player-name::after {
+  color: #ffb3b3;
+  content: ' (disconnected)';
+  font-size: .9rem;
+}
+
+.lobby-remove {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: none;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.joined .lobby-remove {
+  display: block;
+}
+
+.lobby-option {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-size: 1rem;
+  gap: 10px;
+}
+
+.lobby-option input {
+  accent-color: #eeb32e;
+  height: 20px;
+  margin: 0;
+  width: 20px;
+}
+
+.code-badge {
+  background: #0b0b0e;
+  border: 2px solid #d9a94a;
+  border-radius: 10px;
+  color: white;
+  display: none;
+  font-size: .95rem;
+  left: 14px;
+  line-height: 1.25;
+  padding: 5px 12px;
+  position: absolute;
+  top: 8px;
+  z-index: 5;
+}
+
+.code-badge p {
+  margin: 0;
+}
+
+.code-badge .game-code {
+  color: #ffd75e;
+  font-size: 1.35rem;
+  letter-spacing: 3px;
+}
+
+.code-badge .join-address {
+  color: #c9c9d4;
+  font-size: .8rem;
+  text-transform: none;
+}
+
+.room-offline .code-badge .join-address {
+  font-size: 0;
+}
+
+.room-offline .code-badge .join-address::after {
+  color: #ffb3b3;
+  content: 'Reconnecting';
+  font-size: .8rem;
+}
+
+.shared-game .code-badge {
+  display: block;
+}
+
+.controls-button {
+  display: none;
+}
+
+.shared-game .controls-button {
+  display: block;
+}
+
+.turn-banner {
+  align-items: center;
+  background: #08080a;
+  border: 3px solid #d9a94a;
+  border-radius: 10px;
+  color: white;
+  display: none;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  /* The right side makes up for the quit and round boxes on the left, so that
+     the text is in the middle of the screen */
+  padding: 0 184px 0 20px;
+  position: relative;
+  text-align: center;
+}
+
+.controls-hidden .turn-banner {
+  display: flex;
+}
+
+.controls-hidden .keyboard-section,
+.controls-hidden .turn-buttons,
+.controls-hidden .bonus-banner,
+.controls-hidden .solve-input-button {
+  display: none !important;
+}
+
+.turn-heading {
+  color: #ffd75e;
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.turn-note {
+  font-size: 1.2rem;
+  line-height: 1.25;
+  margin: 4px 0 0;
+  min-height: 1.25em;
+}
+
+.skip-button {
+  position: absolute;
+  right: 16px;
+}
+
+.skip-button[hidden] {
+  display: none;
+}
+
+.player.phone-away .player-name::after {
+  color: #ffb3b3;
+  content: ' (disconnected)';
+  font-size: .85rem;
+}
+
+/* The start page isn't designed for phones, which usually want to join */
+@media (pointer: coarse) and (max-device-width: 600px) {
+  .home-screen:not(.in-lobby) .start-buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .join-button {
+    font-size: 2.4rem;
+    height: 110px;
+    order: -1;
+    width: 90%;
+  }
 }

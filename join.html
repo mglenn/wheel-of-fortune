@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Join a game of Wheel of !Fortune</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a5c">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap">
+  <link rel="stylesheet" href="join.css">
+</head>
+<body>
+  <h1 class="title">WHEEL oF !FORTUNE</h1>
+  <p class="connection-note" role="status" hidden></p>
+
+  <form class="join-form" autocomplete="off">
+    <label>Game code
+      <input class="code-input" type="text" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" required>
+    </label>
+    <label>Your name
+      <input class="name-input" type="text" maxlength="16" autocapitalize="words" autocorrect="off" spellcheck="false" required>
+    </label>
+    <p class="join-problem" role="alert"></p>
+    <button class="main-button">Join game</button>
+  </form>
+
+  <main class="game" hidden>
+    <ul class="players"></ul>
+
+    <section class="turn">
+      <p class="round"></p>
+      <h2 class="heading" role="status"></h2>
+      <p class="note"></p>
+    </section>
+
+    <section class="used">
+      <h3 class="used-heading">Used letters</h3>
+      <ul class="used-letters"></ul>
+    </section>
+
+    <section class="panel" data-panel="lobby">
+      <button class="plain-button leave-button" type="button">Leave game</button>
+    </section>
+
+    <section class="panel" data-panel="start">
+      <button class="main-button" type="button" data-action="start">Let's go!</button>
+    </section>
+
+    <section class="panel" data-panel="wheel">
+      <button class="main-button" type="button" data-action="spin">Spin the wheel</button>
+    </section>
+
+    <section class="panel" data-panel="choose">
+      <button class="main-button spin-choice" type="button" data-action="spin">Spin</button>
+      <button class="main-button vowel-choice" type="button"></button>
+      <button class="main-button" type="button" data-action="solve">Solve</button>
+    </section>
+
+    <section class="panel" data-panel="letters">
+      <div class="keys"></div>
+      <button class="plain-button vowel-back" type="button">Back</button>
+    </section>
+
+    <form class="panel" data-panel="solve" autocomplete="off">
+      <p class="timer" role="timer" hidden></p>
+      <label>Your answer
+        <input class="answer-input" type="text" maxlength="60" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      </label>
+      <button class="main-button">Enter answer</button>
+      <button class="plain-button solve-back" type="button" data-action="cancel">Back</button>
+    </form>
+  </main>
+  <script type="module" src="js/phone.js"></script>
+</body>
+</html>

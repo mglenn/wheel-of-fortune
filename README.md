@@ -44,6 +44,16 @@ Open <http://localhost:8080> in your browser. Leave the terminal window open whi
 
 If you're told that port 8080 is already in use, pick another number, such as `python3 -m http.server 8090` or `npm start -- -p 8090`, and use that number in the address too.
 
+### Running it with shared games
+
+The servers above can't connect phones, so **Play with phones** doesn't work with them. For that, use Cloudflare's local server, which needs Node.js 22 or later:
+
+```bash
+npx wrangler@4 dev
+```
+
+Then open <http://localhost:8787>. To try it with real phones on the same Wi-Fi, run `npx wrangler@4 dev --ip 0.0.0.0` and open your computer's network address instead of `localhost`.
+
 ## How to play
 
 Enter one, two or three names and press **Start**. Blank names are left out of the game.
@@ -73,6 +83,20 @@ Win or lose, the envelope is opened at the end to show the prize.
 
 ![Solving the bonus puzzle against the clock](pics/bonus-round.jpg)
 
+### Playing with phones
+
+One screen can show the game while each player uses their own phone.
+
+1. On the laptop, press **Play with phones**. It shows a four-letter game code and a QR code.
+2. On each phone, scan the QR code, or open the address shown and enter the code. Then enter a name. Up to three people can join, and only before the game starts.
+3. Press **Start** on the laptop.
+
+On your turn, your phone lets you spin, pick letters, buy a vowel or type the answer. Everyone else's shows whose turn it is. Every phone also marks the letters used so far in gold.
+
+The laptop hides its own turn controls, and the game code stays in the top left corner. To keep the controls, untick the box before you start, or use the keyboard button in the top right at any time.
+
+If a phone locks or loses its connection, the game waits. It gets its place back when the page is open again, and the laptop shows a **Skip turn** button in the meantime. Refreshing the laptop ends the current game but keeps the same code and players.
+
 ### Sound
 
 The buttons in the top right corner mute the music and the sound effects separately.
@@ -88,6 +112,9 @@ The game is plain JavaScript with jQuery, and there is no build step. Start the 
 | Letters given and picked in the bonus round | `js/BonusRound.js` |
 | Bonus round time limit | `BONUS_SOLVE_SECONDS` in `js/index.js` |
 | Colours and layout | `styles.css` |
+| The phone screen | `join.html`, `join.css` and `js/phone.js` |
+| What phones can do on a turn | `phoneActions` in `js/index.js` |
+| Joining and reconnecting | `worker/GameRoom.js` |
 
 ### Adding puzzles
 
@@ -109,11 +136,22 @@ Answers can be one to four words long, using letters, spaces, hyphens, apostroph
 
 Add `?mode=test` to the address, as in <http://localhost:8080/?mode=test>, to show a **Bonus Round** button on the start page. It skips the first four rounds.
 
+### How shared games work
+
+The laptop runs the game, just as it does for one screen. Each game code has its own room on Cloudflare (a [Durable Object](https://developers.cloudflare.com/durable-objects/)), which passes the phones' choices to the laptop and the state of the game back to the phones. The phones never receive the answer while a puzzle is being played. A room is deleted six hours after its game was last used.
+
+`wrangler.jsonc` holds the Cloudflare settings, and `.assetsignore` lists the files that are published. A new file in the main folder has to be added there.
+
 ### Tests
 
-The tests are in `test/`, but `npm test` doesn't work at the moment. The tests load the game's files with `require`, which the files no longer support. After `npm install`, `npx eslint js` checks the code style.
+To test the rooms, start the game with `npx wrangler@4 dev`, then run `node --test test/room.test.mjs` in another terminal.
+
+
+The older tests are also in `test/`, but `npm test` doesn't work at the moment. The tests load the game's files with `require`, which the files no longer support. After `npm install`, `npx eslint js` checks the code style.
 
 ## Credits
+
+The QR codes are drawn by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, used under the MIT licence.
 
 ### Original game
 

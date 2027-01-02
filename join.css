@@ -1,0 +1,330 @@
+@font-face {
+  font-family: 'Fortune';
+  src: url('fortune-wheel-font/SF Fortune Wheel Bold.ttf') format('truetype');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: linear-gradient(#2a4fc4, #101a5c) fixed;
+  color: white;
+  font-family: 'HelveticaNeue-CondensedBold', 'Roboto Condensed',
+    'Arial Narrow', sans-serif;
+  font-weight: bold;
+  letter-spacing: .5px;
+  margin: 0 auto;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  text-transform: uppercase;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.title {
+  color: #eeb32e;
+  font-family: 'Fortune';
+  font-size: min(2rem, 8.2vw);
+  font-weight: normal;
+  line-height: 1;
+  margin: 4px 0 14px;
+  text-align: center;
+  text-transform: none;
+}
+
+.connection-note {
+  background: #b3121b;
+  border-radius: 8px;
+  margin: 0 0 12px;
+  padding: 10px;
+  text-align: center;
+}
+
+.join-form,
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.join-form {
+  margin-top: 28px;
+}
+
+label {
+  font-size: 1.1rem;
+}
+
+input {
+  background: white;
+  border: 4px solid #eeb32e;
+  border-radius: 12px;
+  color: #14142a;
+  display: block;
+  font-size: 1.5rem;
+  margin-top: 6px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.code-input {
+  font-size: 2.2rem;
+  letter-spacing: 10px;
+  text-align: center;
+}
+
+.name-input {
+  text-transform: none;
+}
+
+.join-problem {
+  color: #ffd75e;
+  margin: 0;
+  min-height: 1.3em;
+}
+
+.main-button,
+.plain-button {
+  border: none;
+  border-radius: 16px;
+  color: white;
+  cursor: pointer;
+  width: 100%;
+}
+
+.main-button {
+  background: linear-gradient(#e0a42a, #b96f0c);
+  box-shadow: 0 3px 11px rgba(0, 0, 0, 0.35);
+  font-size: 1.6rem;
+  min-height: 72px;
+  padding: 10px;
+}
+
+.plain-button {
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 1.1rem;
+  min-height: 52px;
+}
+
+.main-button:active,
+.key:active {
+  filter: brightness(1.2);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  background: #37406f;
+  box-shadow: none;
+  color: #a7aed0;
+  cursor: default;
+}
+
+.button-note {
+  display: block;
+  font-size: .95rem;
+}
+
+.players {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.player {
+  background: #08080c;
+  border: 3px solid var(--player);
+  border-radius: 8px;
+  flex: 1;
+  min-width: 0;
+  opacity: 0.75;
+  padding: 6px;
+  text-align: center;
+}
+
+.player[data-seat="1"] {
+  --player: #f0202b;
+}
+
+.player[data-seat="2"] {
+  --player: #f7dc1b;
+}
+
+.player[data-seat="3"] {
+  --player: #5570ff;
+}
+
+.player.active {
+  box-shadow: 0 0 0 2px white, 0 0 14px 3px var(--player);
+  opacity: 1;
+}
+
+.player p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-name {
+  font-size: .95rem;
+}
+
+.player-score {
+  font-size: 1.4rem;
+}
+
+.player-bank {
+  color: #c9c9d4;
+  font-size: .8rem;
+}
+
+.turn {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.round {
+  color: #c6d0ff;
+  margin: 0;
+}
+
+.heading {
+  font-size: 2.1rem;
+  line-height: 1.1;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.my-turn .heading {
+  color: #ffd75e;
+}
+
+.note {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 0;
+  min-height: 1.3em;
+  overflow-wrap: anywhere;
+}
+
+.keys {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.keys.only-vowels {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.key {
+  background: linear-gradient(#17a4d3, #2270b8);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  font-size: 1.6rem;
+  min-height: 58px;
+  padding: 0;
+}
+
+.key.vowel {
+  background: linear-gradient(#26a85a, #1b8245);
+}
+
+/* After the .vowel colour, so that used vowels look used */
+.key:disabled {
+  background: #2a3263;
+  color: #6f79ab;
+}
+
+.used {
+  margin: 0 0 20px;
+}
+
+.used-heading {
+  color: #c6d0ff;
+  font-size: 1rem;
+  margin: 0 0 10px;
+  text-align: center;
+}
+
+.used-letters {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(13, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.used-letters li {
+  background: rgba(8, 12, 50, 0.45);
+  border-radius: 5px;
+  color: #8f9ad6;
+  font-size: 1.05rem;
+  line-height: 30px;
+  text-align: center;
+}
+
+.used-letters .is-used {
+  background: #ffd75e;
+  color: #14142a;
+}
+
+.answer-input {
+  text-transform: uppercase;
+}
+
+.timer {
+  align-self: center;
+  background: #14249c;
+  border: 3px solid #eeb32e;
+  border-radius: 50%;
+  font-size: 2rem;
+  height: 72px;
+  line-height: 66px;
+  margin: 0;
+  text-align: center;
+  width: 72px;
+}
+
+.timer.time-low {
+  background: #c4161c;
+}
+
+@media (max-height: 560px) {
+  .title {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+
+  .turn {
+    padding: 8px 0;
+  }
+
+  .heading {
+    font-size: 1.6rem;
+  }
+}
