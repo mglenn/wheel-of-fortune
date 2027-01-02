@@ -260,21 +260,14 @@ button:disabled {
 }
 
 .used {
-  margin: -8px 0 20px;
+  margin: 0 0 20px;
 }
 
-.used-button {
-  background: none;
-  border: none;
+.used-heading {
   color: #c6d0ff;
-  cursor: pointer;
-  display: block;
   font-size: 1rem;
-  margin: 0 auto;
-  min-height: 44px;
-  padding: 0 16px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  margin: 0 0 10px;
+  text-align: center;
 }
 
 .used-letters {

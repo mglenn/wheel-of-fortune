@@ -1181,10 +1181,12 @@ main {
   color: white;
   display: none;
   flex: 1;
-  gap: 24px;
   justify-content: center;
   min-width: 0;
-  padding: 0 20px;
+  /* The right side makes up for the quit and round boxes on the left, so that
+     the text is in the middle of the screen */
+  padding: 0 184px 0 20px;
+  position: relative;
   text-align: center;
 }
 
@@ -1214,7 +1216,8 @@ main {
 }
 
 .skip-button {
-  flex: none;
+  position: absolute;
+  right: 16px;
 }
 
 .skip-button[hidden] {
