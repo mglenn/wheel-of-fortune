@@ -130,7 +130,7 @@ Each file in `puzzles/` is one category, with a plain list of answers:
 }
 ```
 
-Answers can be one to four words long, using letters, spaces, hyphens, apostrophes and `&`. The game counts the words and letters itself, and uses the number of words to decide which round an answer belongs in. To add a category, create a new file and add its name to `CATEGORY_FILES` in `js/puzzleBank.js`.
+Answers can be one to four words long, using letters, spaces, hyphens, apostrophes and `&`. The game counts the words and letters itself, and uses the number of words to decide which round an answer belongs in. Give each category a mix of one, two, three and four-word answers, or it won't come up in every round. To add a category, create a new file and add its name to `CATEGORY_FILES` in `js/puzzleBank.js`.
 
 ### Trying out the bonus round
 
@@ -164,7 +164,7 @@ They built it as a [Turing School project](http://frontend.turing.io/projects/wh
 
 Most of the "Around The House" puzzles in `puzzles/around-the-house.json` are adapted from [Wheel_of_Fortune_Questions](https://www.openml.org/d/46256) on OpenML, uploaded by darrylljk and [first published on Kaggle](https://www.kaggle.com/datasets/darrylljk/wheel-of-fortune-answers). It is shared under a [Creative Commons Attribution-NonCommercial-ShareAlike licence](https://creativecommons.org/licenses/by-nc-sa/4.0/) (the listing doesn't say which version), so that file is shared under the same terms and can't be used commercially.
 
-The dataset repeats the same answers under 50 categories. This game uses only "Around The House", with duplicates, misspellings, unsuitable answers and answers too long for the game removed, and it adds the original game's puzzles. The other categories come from the original game.
+The dataset repeats the same answers under 50 categories. This game uses only "Around The House", with duplicates, misspellings, unsuitable answers and answers too long for the game removed, and it adds the original game's puzzles. "Phrase", "Rhyme Time" and "The 90s" come from the original game. The answers in the other 15 categories were put together for this version by Claude, an AI model.
 
 ### Sounds
 
