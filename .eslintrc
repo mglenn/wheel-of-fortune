@@ -7,8 +7,9 @@
     "jquery": true
   },
   "extends": "eslint:recommended",
-  "parserOptions": { "sourceType": "module" },
+  "parserOptions": { "ecmaVersion": 2018, "sourceType": "module" },
   "rules": {
+    "no-console": ["error", { "allow": ["warn"] }],
     "eqeqeq": ["error", "always"],
     "brace-style": "error",
     "comma-spacing": ["warn", { "before": false, "after": true }],

@@ -99,7 +99,7 @@ If a phone locks or loses its connection, the game waits. It gets its place back
 
 ### Sound
 
-The buttons in the top right corner mute the music and the sound effects separately.
+The buttons in the top right corner mute the music and the sound effects separately. The music gets quieter while an effect plays.
 
 ## Making changes
 
@@ -144,7 +144,7 @@ The laptop runs the game, just as it does for one screen. Each game code has its
 
 ### Tests
 
-To test the rooms, start the game with `npx wrangler@4 dev`, then run `node --test test/room.test.mjs` in another terminal.
+To test the rooms, start the game with `npx wrangler@4 dev`, then run `node --test test/room.test.mjs` in another terminal. To test how sounds are downloaded, run `node --test test/loadAudio.test.mjs`.
 
 
 The older tests are also in `test/`, but `npm test` doesn't work at the moment. The tests load the game's files with `require`, which the files no longer support. After `npm install`, `npx eslint js` checks the code style.
