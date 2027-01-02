@@ -33,6 +33,7 @@ let mySeat;
 let update;
 let isWaiting = false;
 let isBuyingVowel = false;
+let isStartingToSolve = false;
 let lastGuessCount = 0;
 let wakeLock;
 
@@ -73,6 +74,7 @@ function join(code, name, token) {
       } else if (message.type === 'update') {
         update = message;
         isWaiting = false;
+        isStartingToSolve = false;
         render();
       }
     },
@@ -136,6 +138,9 @@ function act(action) {
   if (!isWaiting && connection.send({ type: 'action', action })) {
     isWaiting = true;
     isBuyingVowel = false;
+    // iPhones only open the keyboard during the tap itself, so the answer box
+    // can't wait for the laptop to reply
+    isStartingToSolve = action.type === 'solve';
     render();
   }
 }
@@ -174,6 +179,9 @@ function renderPlayers(players, { activeSeat, isBonus }) {
 
 // Which set of buttons to show, if it's this player's turn
 function getPanel({ stage }) {
+  if (isStartingToSolve) {
+    return 'solve';
+  }
   if (stage === 'choose') {
     return isBuyingVowel ? 'letters' : 'choose';
   }
@@ -190,6 +198,9 @@ function getMyHeading(state) {
   if (isBuyingVowel) {
     return 'Pick a vowel';
   }
+  if (isStartingToSolve) {
+    return 'Solve it';
+  }
   return {
     letter: `${formatMoney(state.spinValue || 0)} a letter`,
     solve: 'Solve it',
@@ -203,6 +214,9 @@ function getMyHeading(state) {
 function getMyNote(state) {
   if (isBuyingVowel) {
     return `It costs ${formatMoney(state.vowelPrice)}`;
+  }
+  if (isStartingToSolve) {
+    return '';
   }
   return {
     letter: 'Pick a consonant',
@@ -388,6 +402,10 @@ $('[data-panel="solve"]').addEventListener('submit', event => {
   let text = $('.answer-input').value;
   if (text.trim()) {
     act({ type: 'answer', text });
+    // Keeps the keyboard open for another guess while the clock is running
+    if (update.state.secondsLeft !== null) {
+      $('.answer-input').focus();
+    }
   }
 });
 
