@@ -1,5 +1,11 @@
 // Each file in the puzzles folder holds the answers for one category
-const CATEGORY_FILES = ['around-the-house', 'phrase', 'rhyme-time', 'the-90s'];
+const CATEGORY_FILES = [
+  'around-the-house', 'before-and-after', 'characters', 'food-and-drink',
+  'fun-and-games', 'holidays-and-celebrations', 'living-things',
+  'movie-titles', 'occupations', 'on-the-map', 'phrase', 'rhyme-time',
+  'same-letter', 'song-titles', 'sports', 'the-80s', 'the-90s', 'tv-shows',
+  'what-are-you-doing'
+];
 
 function buildPuzzles({ category, puzzles }) {
   return puzzles.map(answer => ({
