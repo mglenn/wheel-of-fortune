@@ -1,7 +1,9 @@
+import audioOutput from './audioOutput.js';
+import { SAMPLE_RATE, loadOnce, loadSound } from './loadAudio.js';
+
 // Six single clicks cut from Wheel Spin.mp3, one after another
 const CLICK_FILE = './audio/Wheel Clicks.wav';
 const CLICK_COUNT = 6;
-const SAMPLE_RATE = 44100;
 
 // Clicks closer together than this (in milliseconds) are made quieter, so that
 // the wheel isn't louder at full speed
@@ -12,24 +14,20 @@ const VOLUME = 0.5;
 // seconds
 const FLICK_DELAY = 0.024;
 
-let context;
 let output;
 let clicks;
 let isMuted = false;
 
-fetch(CLICK_FILE).
-  then(response => response.arrayBuffer()).
-  then(file => new OfflineAudioContext(1, 1, SAMPLE_RATE).
-    decodeAudioData(file)).
-  then(decoded => {
-    clicks = decoded.getChannelData(0);
-  });
+const loadClicks = loadOnce(async () => {
+  clicks = (await loadSound(CLICK_FILE)).getChannelData(0);
+});
+loadClicks().catch(() => {});
 
 // Mixes one click per peg into a single sound
 function mixClicks(pegTimes) {
   let size = clicks.length / CLICK_COUNT;
   let length = Math.ceil(pegTimes[pegTimes.length - 1] / 1000 * SAMPLE_RATE);
-  let buffer = context.createBuffer(1, length + size, SAMPLE_RATE);
+  let buffer = audioOutput.context.createBuffer(1, length + size, SAMPLE_RATE);
   let sound = buffer.getChannelData(0);
   pegTimes.forEach((time, i) => {
     let gap = i ? time - pegTimes[i - 1] : FULL_VOLUME_GAP;
@@ -46,20 +44,6 @@ function mixClicks(pegTimes) {
 
 const wheelClicks = {
 
-  // Browsers only let sound start after a click or key press on the page. This
-  // has to be called during one, so that a phone can spin the wheel later.
-  unlock() {
-    if (!context) {
-      context = new AudioContext();
-      output = context.createGain();
-      output.connect(context.destination);
-      this.muted = isMuted;
-    }
-    if (context.state !== 'running') {
-      context.resume();
-    }
-  },
-
   get muted() {
     return isMuted;
   },
@@ -75,13 +59,22 @@ const wheelClicks = {
   // sound takes to reach the speakers
   play({ spin, pegTimes }) {
     if (!clicks) {
+      // Tries again in time for the next spin
+      loadClicks().catch(error =>
+        console.warn(`Could not load ${CLICK_FILE}:`, error));
       return;
     }
-    this.unlock();
+    let unlocked = audioOutput.unlock();
+    let { context } = audioOutput;
+    if (!output) {
+      output = context.createGain();
+      output.connect(context.destination);
+      this.muted = isMuted;
+    }
     let source = context.createBufferSource();
     source.buffer = mixClicks(pegTimes);
     source.connect(output);
-    Promise.all([context.resume(), spin.ready]).then(() => {
+    Promise.all([unlocked, spin.ready]).then(() => {
       if (spin.playState === 'running') {
         let delay = context.outputLatency || context.baseLatency || 0;
         let elapsed = (performance.now() - spin.startTime) / 1000;

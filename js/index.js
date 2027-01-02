@@ -2,27 +2,28 @@ import Game from './Game.js';
 import domUpdates from './DOM.js';
 import Player from './Player.js';
 import wheelClicks from './wheelClicks.js';
+import audioOutput from './audioOutput.js';
+import SoundEffect from './SoundEffect.js';
+import { Music } from './music.js';
 import letterReveal from './letterReveal.js';
 import { loadPuzzles } from './puzzleBank.js';
 import sharedGame from './sharedGame.js';
 import { SPIN_DURATION } from './wheelMotion.js';
 
-let loseTurnSound = new Audio('./audio/Buzzer.mp3');
-let incorrectSound = new Audio('./audio/Incorrect.mp3');
-let chooseSound = new Audio('./audio/choose.mp3');
-let letterSound = new Audio('./audio/Letter.mp3');
-let theme = new Audio('./audio/theme.mp3');
-let solveSound = new Audio('./audio/solve.mp3');
-let bankruptSound = new Audio('./audio/Bankrupt.mp3');
-let newPuzzleSound = new Audio('./audio/New Puzzle.mp3');
-let bonusWinSound = new Audio('./audio/Bonus Round Win.mp3');
-let bonusLostSound = new Audio('./audio/Bonus Round Lost.mp3');
+let loseTurnSound = new SoundEffect('./audio/Buzzer.mp3');
+let incorrectSound = new SoundEffect('./audio/Incorrect.mp3');
+let chooseSound = new Music('./audio/choose.mp3');
+let letterSound = new SoundEffect('./audio/Letter.mp3');
+let theme = new Music('./audio/theme.mp3');
+let solveSound = new SoundEffect('./audio/solve.mp3');
+let bankruptSound = new SoundEffect('./audio/Bankrupt.mp3');
+let newPuzzleSound = new SoundEffect('./audio/New Puzzle.mp3');
+// This recording is much louder than the others
+let bonusWinSound = new SoundEffect('./audio/Bonus Round Win.mp3', 0.35);
+let bonusLostSound = new SoundEffect('./audio/Bonus Round Lost.mp3');
 let music = [theme, chooseSound];
 let effects = [loseTurnSound, incorrectSound, letterSound, solveSound,
   wheelClicks, bankruptSound, newPuzzleSound, bonusWinSound, bonusLostSound];
-
-// This recording is much louder than the others
-bonusWinSound.volume = 0.35;
 
 let game = new Game();
 let puzzlesLoading = loadPuzzles();
@@ -87,15 +88,14 @@ $('.effects-button').on('click', () => muteHandler('effects', effects));
 $('.turn-buttons').on('click', () => {
   theme.volume = 0.7;
 });
-// Safari may block a sound that hasn't been loaded or played during a click,
-// and in a shared game nobody clicks on this page. This runs before the click
-// is handled, so nothing is playing yet.
+// Safari may block music that hasn't been loaded or played during a click, and
+// in a shared game nobody clicks on this page. This runs before the click is
+// handled, so nothing is playing yet.
 document.addEventListener('click', () => {
-  music.concat(effects).filter(sound => sound !== wheelClicks).
-    forEach(sound => sound.load());
+  music.forEach(track => track.unlock());
 }, { capture: true, once: true });
 ['click', 'keydown'].forEach(name => {
-  document.addEventListener(name, () => wheelClicks.unlock(), true);
+  document.addEventListener(name, () => audioOutput.unlock(), true);
 });
 $('.shared-button').on('click', openLobbyHandler);
 $('.lobby-back').on('click', closeLobbyHandler);
@@ -123,19 +123,6 @@ function whenLoaded(action) {
   }, domUpdates.showLoadingProblem);
 }
 
-// Starts from the beginning even if the sound is still playing
-function playEffect(sound) {
-  sound.currentTime = 0;
-  sound.play();
-}
-
-function playLoopingAudio(audioObject)  {
-  audioObject.play();
-  audioObject.addEventListener('ended', () => {
-    audioObject.play();
-  });
-}
-
 function muteHandler(name, sounds) {
   let isMuted = !sounds[0].muted;
   sounds.forEach(sound => {
@@ -150,7 +137,7 @@ function init(players) {
   }
   newRoundHandler();
   setTimeout(() => {
-    playLoopingAudio(theme);
+    theme.play();
   }, 1000);
 }
 
@@ -179,7 +166,7 @@ function newRoundHandler() {
 
 function setUpRound() {
   domUpdates.resetPuzzleSquares();
-  playEffect(newPuzzleSound);
+  newPuzzleSound.play();
   puzzle.populateBoard();
   domUpdates.updateCategory(puzzle);
   domUpdates.displayWheelValues(wheel);
@@ -209,7 +196,7 @@ function showLetters(squares, onDone) {
     gap: game.bonusRound ? BONUS_LETTER_GAP : LETTER_GAP,
     onLetter: square => {
       domUpdates.revealCorrectLetters(square);
-      playEffect(letterSound);
+      letterSound.play();
     },
     onDone: () => {
       domUpdates.lockControls(false);
@@ -222,8 +209,8 @@ function checkIfPuzzleSolved() {
   if (puzzle.completed) {
     domUpdates.yellCurrentSpin('CORRECT');
     chooseSound.pause();
-    playLoopingAudio(theme);
-    playEffect(game.bonusRound ? bonusWinSound : solveSound);
+    theme.play();
+    (game.bonusRound ? bonusWinSound : solveSound).play();
     setTimeout(domUpdates.yellCurrentSpin, 2000);
     finishRound();
   } else {
@@ -300,7 +287,7 @@ function showBonusLetters(letters, onDone) {
   if (squares.length) {
     showLetters(squares, onDone);
   } else {
-    playEffect(incorrectSound);
+    incorrectSound.play();
     onDone();
   }
 }
@@ -383,7 +370,7 @@ function newGameHandler(e) {
 // The player can keep guessing until the time runs out
 function retryBonusSolve(guess) {
   if (guess.trim()) {
-    playEffect(incorrectSound);
+    incorrectSound.play();
     domUpdates.askForAnotherGuess();
     guessCount++;
     setStage('solve', `Not "${guess.trim()}". Guess again`);
@@ -400,16 +387,16 @@ function solveHandler(isTimeUp = false) {
   let result = puzzle.solvePuzzle(guess);
   if (result) {
     chooseSound.pause();
-    playLoopingAudio(theme);
-    playEffect(game.bonusRound ? bonusWinSound : solveSound);
+    theme.play();
+    (game.bonusRound ? bonusWinSound : solveSound).play();
     finishRound();
   } else if (game.bonusRound) {
     chooseSound.pause();
-    playLoopingAudio(theme);
-    playEffect(bonusLostSound);
+    theme.play();
+    bonusLostSound.play();
     endBonusRound(false);
   } else {
-    playEffect(incorrectSound);
+    incorrectSound.play();
     endTurn(guess.trim() ? `${getActivePlayer().name} guessed "${guess}"` :
       `${getActivePlayer().name} didn't answer`);
   }
@@ -438,14 +425,14 @@ function badSpinHandler() {
   let { name } = getActivePlayer();
   if (wheel.currentValue === 'LOSE A TURN') {
     endTurn(`${name} lost a turn`);
-    playEffect(loseTurnSound);
+    loseTurnSound.play();
   } else if (wheel.currentValue === 'BANKRUPT') {
-    playEffect(bankruptSound);
+    bankruptSound.play();
     getActivePlayer().wallet = 0;
     endTurn(`${name} went bankrupt`);
   } else {
     theme.pause()
-    playLoopingAudio(chooseSound);
+    chooseSound.play();
     chooseSound.volume = 0.8;
     if (game.bonusRound) {
       setStage('revealing', 'Prize chosen');
@@ -508,7 +495,7 @@ function consonantGuessHandler(currentGuess, currentTurn, e) {
 }
 
 function wrongLetterHandler(letter) {
-  playEffect(incorrectSound);
+  incorrectSound.play();
   endTurn(`There's no ${letter}`);
 }
 
